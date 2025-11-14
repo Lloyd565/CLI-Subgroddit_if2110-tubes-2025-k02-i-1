@@ -27,14 +27,14 @@ void insertNode(CommentTree parent,CommentTree node){
     node->parent=parent;
 }
 void showItself(CommentTree me){
-    printf("%s",me->content);
+    printf("%s\n",me->content);
 }
 void showChildren(CommentTree parent){
     for (int i = 0; i < parent->numChildren; i++)
     {
         if(i==parent->numChildren-1){
-            printf("└──%s\n", parent->children[i]->content);
-        } else printf("├──%s\n", parent->children[i]->content);
+            printf("└──%s\n   Comment/Reply Id=%d\n", parent->children[i]->content,parent->children[i]->id);
+        } else printf("├──%s\n│  Comment/Reply Id=%d\n│\n", parent->children[i]->content,parent->children[i]->id);
     }
 }
 CommentTree searchbyid(CommentTree root, int id) {
