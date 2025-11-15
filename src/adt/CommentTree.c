@@ -81,8 +81,9 @@ void deleteAllChild(CommentTree tree){
 }
 boolean deleteTree(CommentTree tree){
     CommentTree parent=tree->parent;
-    if(parent==NULL) return false;
-    if(!delete1Children(parent,tree)) return false;
+    if(parent!=NULL) {
+        if(!delete1Children(parent,tree)) return false;
+    }
     deleteAllChild(tree);
     free(tree->content);
     free(tree);
