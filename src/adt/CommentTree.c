@@ -1,0 +1,90 @@
+
+#include "CommentTree.h"
+
+CommentTree CreateRoot(){
+    return createTreeNode(-1,".");
+}
+
+CommentTree createTreeNode(int id,char content[]){
+    CommentTree pohon=(CommentTree) malloc(sizeof(tree_node));
+    pohon->id=id;
+    pohon->numChildren=0;
+    pohon->parent=NULL;
+    pohon->children=NULL;
+    pohon->content=malloc(strlen(content)+1);
+    strcpy(pohon->content, content);
+    return pohon;
+}
+void insertNode(CommentTree parent,CommentTree node){
+    parent->numChildren++;
+    parent->children = realloc(parent->children, parent->numChildren * sizeof(CommentTree));
+    if (parent->children == NULL) {
+        // Handle allocation failure
+        parent->numChildren--;
+        return;
+    }
+    parent->children[parent->numChildren-1]=node;
+    node->parent=parent;
+}
+void showItself(CommentTree me){
+    printf("%s\n",me->content);
+}
+void showChildren(CommentTree parent){
+    for (int i = 0; i < parent->numChildren; i++)
+    {
+        if(i==parent->numChildren-1){
+            printf("└──%s\n   Comment/Reply Id=%d\n", parent->children[i]->content,parent->children[i]->id);
+        } else printf("├──%s\n│  Comment/Reply Id=%d\n│\n", parent->children[i]->content,parent->children[i]->id);
+    }
+}
+CommentTree searchbyid(CommentTree root, int id) {
+    if (root == NULL) return NULL;
+    if (root->id == id) return root;
+    for (int i = 0; i < root->numChildren; i++) {
+        CommentTree found = searchbyid(root->children[i], id);
+        if (found != NULL) return found;
+    }
+    return NULL;
+}
+int findCurrentBiggestId(CommentTree root){
+    if (root->numChildren == 0) return root->id;
+    int maxId = root->id;
+    for (int i = 0; i < root->numChildren; i++) {
+        int childMaxId = findCurrentBiggestId(root->children[i]);
+        if (childMaxId > maxId) {
+            maxId = childMaxId;
+        }
+    }
+    return maxId;
+}
+boolean delete1Children(CommentTree parent,CommentTree child){
+    if(parent->numChildren==0) return false;
+    boolean found=false;
+    parent->numChildren--;
+    for (int i = 0; i < parent->numChildren; i++) {
+        if(parent->children[i]==child) found=true;
+        if(found==true) parent->children[i]= parent->children[i + 1];
+    }
+    parent->children=realloc(parent->children, parent->numChildren * sizeof(CommentTree));
+    return true;
+}
+void deleteAllChild(CommentTree tree){
+    if(tree->numChildren==0) return;
+    for (int i = 0; i < tree->numChildren; i++)
+    {
+        deleteAllChild(tree->children[i]);
+        free(tree->children[i]->content);
+        free(tree->children[i]);
+    }
+    tree->numChildren=0;
+    free(tree->children);
+}
+boolean deleteTree(CommentTree tree){
+    CommentTree parent=tree->parent;
+    if(parent==NULL) return false;
+    if(!delete1Children(parent,tree)) return false;
+    deleteAllChild(tree);
+    free(tree->content);
+    free(tree);
+    return true;
+}
