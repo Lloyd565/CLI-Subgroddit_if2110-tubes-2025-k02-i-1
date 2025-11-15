@@ -37,6 +37,20 @@ void showChildren(CommentTree parent){
         } else printf("├──%s\n│  Comment/Reply Id=%d\n│\n", parent->children[i]->content,parent->children[i]->id);
     }
 }
+void ShowAllChildren(CommentTree parent, char indentation[]){
+    for (int i = 0; i < parent->numChildren; i++)
+    {
+        char temp[strlen(indentation)+10];
+        if(i==parent->numChildren-1){
+            printf("%s└── [%d] %s\n",indentation,parent->children[i]->id,parent->children[i]->content);
+            sprintf(temp,"%s   ",indentation);
+        } else {
+            printf("%s├── [%d] %s\n",indentation,parent->children[i]->id,parent->children[i]->content);
+            sprintf(temp,"%s|  ",indentation);
+        }
+        ShowAllChildren(parent->children[i],temp);
+    }
+}
 CommentTree searchbyid(CommentTree root, int id) {
     if (root == NULL) return NULL;
     if (root->id == id) return root;

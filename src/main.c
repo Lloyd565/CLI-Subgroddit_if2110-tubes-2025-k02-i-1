@@ -21,9 +21,7 @@ int main() {
     printf("\n");
     
     //contoh melihat reply dari komentar dengan id tertentu
-    ShowComment(post_root, 1);
-    printf("\n");
-    ShowComment(post_root, 2);
+    ShowAllChildren(post_root, "");
 
     printf("\n");
     
