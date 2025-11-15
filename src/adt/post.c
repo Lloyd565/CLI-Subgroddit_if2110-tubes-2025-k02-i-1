@@ -12,13 +12,13 @@ Post *createPost(char Postcontent[],char id[],char title[], char author[]){
     post->upVote=0;
     post->downVote=0;
     strcpy(post->id,id);
-    // post->root= createRoot();
+    post->root= CreateRoot();
 }
 void deletePost(Post *target){
     free(target->content);
     free(target->title);
     free(target->author);
-    // deleteTree(target->root);
+    deleteTree(target->root);
     free(target);
 }
 void editPost(char newContent[],Post *post){
@@ -35,9 +35,9 @@ void displayPost(Post post){
     printf("%s\n",post.content);
     printf("↑ %d   ↓ %d\n\n",post.upVote,post.downVote);
     printf("komentar: \n");
-    // showComment(post.root);
+    showChildren(post.root);
 }
-void upVotePost(Post *post){
+void upVotePost(Post *post){ 
     post->upVote++;
 }
 void downVotePost(Post *post){

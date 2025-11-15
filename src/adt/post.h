@@ -3,12 +3,13 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "CommentTree.h"
 typedef struct post
 {
     char *content;
     char *title;
     char *author;
-    // comment root;
+    CommentTree root;
     // SubGroddit *subgroddit;
     int upVote;
     int downVote;
