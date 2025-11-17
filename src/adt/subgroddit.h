@@ -21,11 +21,12 @@ typedef struct {
 /**
  * @brief Membuat subgroddit baru dengan struktur nama dan id yang sudah terdefinisi
  * 
- * @param S sebuah pointer kepada subgroddit yang akan diisi
- * @param id sebuah integer sebagai id dari subgroddit
+ * @param id sebuah char sebagai id dari subgroddit
  * @param name string untuk nama dari subgroddit
+ * 
+ * @return Mengembalikan subgroddit yang sudah terinisasi
  */
-void createSubGroddit(SubGroddit *S, char id[], char *name);
+SubGroddit *createSubGroddit(char id[], char name[]);
 
 /**
  * @brief Mengambil id dari sebuah subgroddit
@@ -78,5 +79,12 @@ void sortSubGrodditNew(SubGroddit *S, boolean is_incr);
  * @return Sebuah id dari subgroddit
  */
 Post *findPostInSubGroddit(SubGroddit *S, char id[]);
+
+/**
+ * @brief Menghilangkan sebuah SubGroddit
+ * 
+ * @param S sebuah pointer kepada SubGroddit yang sudah terdefinisi
+ */
+void deleteSubGroddit(SubGroddit *S);
 
 #endif

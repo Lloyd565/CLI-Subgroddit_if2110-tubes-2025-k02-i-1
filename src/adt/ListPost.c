@@ -5,91 +5,152 @@
 
 /* === Implementasi fungsi ADT === */
 
-// Konstruktor
+// Konstruktor //
 void createListPost(ListPost *L) {
-    L->nEff = 0;
+    L->head = NULL;
 }
 
-// Predikat
+// Predikat //
 boolean isListPostEmpty(ListPost *L) {
-    return (L->nEff == 0);
+    return L->head == NULL;
 }
 
-boolean isListPostFull(ListPost *L) {
-    return (L->nEff == MAX_POST);
-}
-
-// Inserter
+// Inserter //
 void insertPost(ListPost *L, Post *p) {
-    if (!isListPostFull(L)) {
-        L->buffer[L->nEff] = p;
-        L->nEff++;
+    PostNode *newNode = malloc(sizeof(PostNode));
+    newNode->post = p;
+    newNode->next = NULL;
+
+    if (L->head == NULL) {
+        L->head = newNode;
+        return;
     }
+
+    PostNode *curr = L->head;
+    while (curr->next != NULL) {
+        curr = curr->next;
+    }
+
+    curr->next = newNode;
+    return;
 }
 
-// Deleter
+// Deleter //
 boolean deletePostByID(ListPost *L, char id[]) {
-    for (int i = 0; i < L->nEff; i++) {
-        if (strcmp(L->buffer[i]->id, id) == 0) {
-            deletePost(L->buffer[i]);
-            for (int j = i; j < L->nEff - 1; j++) {
-                L->buffer[j] = L->buffer[j + 1];
-            }
-            L->nEff--;
+    PostNode *curr = L->head;
+    PostNode *prev = NULL;
+
+    while (curr != NULL) {
+        if (strcmp(curr->post->id, id) == 0) {
+            if (prev == NULL) L->head = curr->next;
+            else prev->next = curr->next;
+            deletePost(curr->post);
+            free(curr);
             return true;
         }
+        prev = curr;
+        curr = curr->next;
     }
+
     return false;
 }
 
-// Mencari id dari post
+// Finder //
 Post *findPostByID(ListPost *L, char id[]) {
-    for (int i = 0; i < L->nEff; i++) {
-        if (strcmp(L->buffer[i]->id, id) == 0) {
-            return L->buffer[i];
-        }
+    PostNode *curr = L->head;
+
+    while (curr != NULL) {
+        if (strcmp(curr->post->id, id) == 0) return curr->post;
+        curr = curr->next;
     }
-    return NULL;
 }
 
-// Sort berdasarkan hot
+// Helper Merge Sort //
+static PostNode *mergeHot(PostNode *a, PostNode *b, boolean is_incr) {
+    if (!a) return b;
+    if (!b) return a;
+
+    boolean cond = is_incr ? (a->post->upVote <= b->post->upVote) : (a->post->upVote >= b->post->upVote);
+
+    if (cond) {
+        a->next = mergeHot(a->next, b, is_incr);
+        return a;
+    }
+    else {
+        b->next = mergeHot(a, b->next, is_incr);
+        return b;
+    }
+}
+
+static PostNode *mergeNew(PostNode *a, PostNode *b, boolean is_incr) {
+    if (!a) return b;
+    if (!b) return a;
+
+    int cmp = strcmp(a->post->id, b->post->id);
+    boolean cond = is_incr ? cmp <= 0 : cmp >= 0;
+
+    if (cond) {
+        a->next = mergeHot(a->next, b, is_incr);
+        return a;
+    }
+    else {
+        b->next = mergeHot(a, b->next, is_incr);
+        return b;
+    }
+}
+
+static void splitList(PostNode *source, PostNode **frontRef, PostNode **backRef) {
+    PostNode *fast = source->next;
+    PostNode *slow = source;
+
+    while (fast != NULL) {
+        fast = fast->next;
+        if (fast != NULL) {
+            slow = slow->next;
+            fast = fast->next;
+        }
+    }
+
+    *frontRef = source;
+    *backRef = slow->next;
+
+    slow->next = NULL;
+}
+
+static PostNode *mergeSortHot(PostNode *head, boolean incr) {
+    if (!head || !head->next) return head;
+
+    PostNode *a;
+    PostNode *b;
+
+    splitList(head, &a, &b);
+
+    a = mergeSortHot(a, incr);
+    b = mergeSortHot(b, incr);
+
+    return mergeHot(a, b, incr);
+}
+
+static PostNode *mergeSortNew(PostNode *head, boolean incr) {
+    if (!head || !head->next) return head;
+
+    PostNode *a;
+    PostNode *b;
+
+    splitList(head, &a, &b);
+
+    a = mergeSortNew(a, incr);
+    b = mergeSortNew(b, incr);
+
+    return mergeNew(a, b, incr);
+}
+
+// Sorter (Hot) //
 void sortListPostByHot(ListPost *L, boolean is_incr) {
-    int n = L->nEff;
-
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = 0; j < n - i - 1; j++) {
-
-            Post *A = L->buffer[j];
-            Post *B = L->buffer[j + 1];
-
-            boolean cond = (is_incr && A->upVote > B->upVote) || (!is_incr && A->upVote < B->upVote);
-
-            if (cond) {
-                L->buffer[j] = B;
-                L->buffer[j + 1] = A;
-            }
-        }
-    }
+    L->head = mergeSortHot(L->head, is_incr);
 }
 
-// Sort berdasarkan new
+// Sorter (New) //
 void sortListPostByNew(ListPost *L, boolean is_incr) {
-    int n = L->nEff;
-
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = 0; j < n - i - 1; j++) {
-
-            Post *A = L->buffer[j];
-            Post *B = L->buffer[j + 1];
-
-            int cmp = strcmp(A->id, B->id);
-
-            boolean cond = (is_incr && cmp > 0) || (!is_incr && cmp < 0);
-
-            if (cond) {
-                L->buffer[j] = B;
-                L->buffer[j + 1] = A;
-            }
-        }
-    }
+    L->head = mergeSortNew(L->head, is_incr);
 }

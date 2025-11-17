@@ -7,13 +7,14 @@
 #include "post.h"
 #include "boolean.h"
 
-// Definisi constant
-#define MAX_POST 300 
-
 // Definisi structur awal Subgroddit
+typedef struct PostNode {
+    Post *post;
+    struct PostNode *next;
+} PostNode;
+
 typedef struct {
-    Post *buffer[MAX_POST];
-    int nEff;
+    PostNode *head;
 } ListPost;
 
 /* === Pembuatan Fungsi dari ADT === */
@@ -33,15 +34,6 @@ void createListPost(ListPost *L);
  * @return boolean value yang bernilai true atau tidak
  */
 boolean isListPostEmpty(ListPost *L);
-
-/**
- * @brief Mengecek apakah sebuah ListPost full atau tidak
- * 
- * @param L sebuah ListPost yang sudah terdefinisi
- * 
- * @return boolean value yang bernilai true atau tidak
- */
-boolean isListPostFull(ListPost *L);
 
 /**
  * @brief Memasukkan sebuah post ke dalam list post
