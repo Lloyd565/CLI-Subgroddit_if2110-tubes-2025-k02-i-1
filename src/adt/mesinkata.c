@@ -156,3 +156,67 @@ void ADVLINE() {
 void CLOSEWORDFILE() {
     CLOSEFILE();
 }
+
+/* utils */
+
+/* Mengecek apakah dua Word sama persis */
+boolean isWordEqual(Word w1, Word w2) {
+    if (w1.Length != w2.Length) return false;
+
+    int i;
+    for (i = 0; i < w1.Length; i++) {
+        if (w1.TabWord[i] != w2.TabWord[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* Konversi Word ke C-string biasa (null-terminated) */
+void WordToString(Word w, char *str) {
+    int i;
+    for (i = 0; i < w.Length; i++) {
+        str[i] = w.TabWord[i];
+    }
+    str[w.Length] = '\0';   /* akhiri dengan '\0' */
+}
+
+/* Konversi Word yang berisi digit ke integer (tanpa string.h / atoi) */
+int WordToInt(Word w) {
+    int sign = 1;
+    int i = 0;
+
+    if (w.Length > 0 && w.TabWord[0] == '-') {
+        sign = -1;
+        i = 1;
+    }
+
+    int value = 0;
+    for (; i < w.Length; i++) {
+        char c = w.TabWord[i];
+        if (c < '0' || c > '9') {
+            /* kalau ketemu non-digit, kamu bebas mau return 0 / stop.
+               Untuk simple: kembalikan 0. */
+            return 0;
+        }
+        value = value * 10 + (c - '0');
+    }
+
+    return sign * value;
+}
+
+/* Konversi C-string ke Word */
+Word StringToWord(char *str) {
+    Word w;
+    int i = 0;
+
+    while (str[i] != '\0' && i < NMax) {
+        w.TabWord[i] = str[i];
+        i++;
+    }
+    w.Length = i;
+
+    return w;
+}
+
+
