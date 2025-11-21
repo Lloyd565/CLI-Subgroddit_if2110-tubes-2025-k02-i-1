@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "boolean.h": "c",
+        "user.h": "c",
+        "mesinkata.h": "c",
+        "stdio.h": "c"
+    }
+}
