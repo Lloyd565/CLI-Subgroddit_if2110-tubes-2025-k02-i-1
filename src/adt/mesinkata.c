@@ -15,6 +15,13 @@ void IgnoreBlanks()
     }
 }
 
+void WordEmpty() {
+    currentWord.Length = 0;
+    for (int i = 0; i < NMax; i++) {
+        currentWord.TabWord[i] = '\0';
+    }
+}
+
 void STARTWORD()
 {
     /* I.S. : currentChar sembarang

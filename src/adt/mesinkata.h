@@ -25,6 +25,9 @@ void IgnoreBlanks();
    I.S. : currentChar sembarang
    F.S. : currentChar ≠ BLANK atau currentChar = MARK */
 
+void WordEmpty();
+/* Mengosongkan currentWord */
+
 void STARTWORD();
 /* I.S. : currentChar sembarang
    F.S. : EndWord = true, dan currentChar = MARK;
@@ -68,7 +71,6 @@ void CLOSEWORDFILE();
 /* Menutup file yang sedang dibaca */
 
 /* utils */
-
 
 boolean isWordEqual(Word w1, Word w2);
 /* Mengecek apakah dua Word sama */

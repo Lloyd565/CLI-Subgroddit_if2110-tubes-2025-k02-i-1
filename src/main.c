@@ -1,25 +1,44 @@
-#include "main.h"
+#include <stdio.h>
+#include "adt/mesinkata.h"
+#include "adt/mesinkarakter.h"
+
+void PrintCurrentWord() {
+    printf("[length=%d] \"", currentWord.Length);
+    for (int i = 0; i < currentWord.Length; i++) {
+        putchar(currentWord.TabWord[i]);
+    }
+    printf("\"\n");
+}
+
+void TestCSV(char *filename) {
+    printf("=== TEST FILE: %s ===\n", filename);
+    STARTWORDFILE(filename);
+
+    int fieldCount = 1;
+    int rowCount = 1;
+
+    while (!EOP) {
+        printf("Row %d, Field %d: ", rowCount, fieldCount);
+        PrintCurrentWord();
+        ADVWORDFILE();
+
+        if (EndWord) {
+            printf("--- END OF ROW %d ---\n\n", rowCount);
+            rowCount++;
+            fieldCount = 1;   
+            ADVLINE();
+            if (!EOP) {
+                EndWord = false;
+                CopyWordCSV();
+            }
+        } else {
+            fieldCount++;
+        }
+    }
+}
 
 int main() {
-    printf("================================================================\n");
-    printf(" Welcome to Algorithm and Programming 2 Course!\n");
-    printf(" We hope you enjoy the journey of completing this final project.\n");
-    printf(" Good Luck!\n");
-    printf("================================================================\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠀⠤⠤⠤⠀⣀⠀⠀⠀⠀⠀⠀⠀\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠐⢉⠴⣚⠉⣙⠢⢄⡤⢞⡂⢀⣐⢄⠀⠀\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡔⡤⣞⢁⠊⢀⣀⠐⢿⡄⠰⢁⡀⠈⠺⣦⢡⠀\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣗⣟⡸⠀⠻⡿⠃⢸⣇⢃⠿⠿⠀⠀⣽⢸⠀\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⠀⠈⠙⢷⣴⡀⠀⠠⣪⣾⣷⡄⡀⠠⣐⢕⠁⠀\n");
-    printf("⠀⢰⡦⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠙⠲⡖⠓⠉⠁⠈⠉⠒⠀⠈⢸⠀⠀\n");
-    printf("⢶⣿⣷⣤⢀⣀⡀⠀⠀⣏⡑⠢⢄⠀⠀⠀⠈⠐⠀⠐⠀⠀⠀⠀⠀⡸⡀⠀\n");
-    printf("⠛⠛⠛⠟⠀⠤⠤⠌⢉⠀⠈⠓⢬⣿⣦⡤⣤⣤⠤⠤⣤⣤⣤⣤⣚⣔⣄⠀\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⡤⠂⠀⠀⢀⠤⠤⢄⡨⠔⠒⢍⠉⢁⣯⡆\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⡗⢤⡤⣬⠀⠀⠀⢇⠀⠀⠀⠁⠀⠀⡸⢰⣿⣿⡿\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢌⡿⣽⡀⠀⠀⠈⠒⢄⡀⠀⢀⠔⠁⠈⠙⡋⠀\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⠳⢧⣠⣤⣄⣠⣀⣈⣱⡥⠤⠴⠦⠴⠃⠀\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⣿⠀⣿⣿⣿⣄⠀⠀⠀⠀⠀⠀\n");
-    printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠉⠉⠀⠈⠉⠉⠉⠀⠀⠀⠀⠀⠀\n");
-    printf("          \\(^_^)/  You got this!\n");
+    TestCSV("config/comment.csv");
+    TestCSV("config/post.csv");
     return 0;
 }
