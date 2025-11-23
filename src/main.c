@@ -4,6 +4,7 @@
 #include "core/profile.h"
 #include "utils/string.h"  
 #include "adt/mesinkata.h"
+#include "core/save_load.h"
 
 
 void handleRegister() {
@@ -115,6 +116,8 @@ void handleProfile() {
 
 int main() {
     CreateEmptyUserList(&userList);
+    LoadUser(&userList, "config");
+    PrintListUsers(userList);
     EnablePasswordHashing();  
 
 
@@ -130,7 +133,6 @@ int main() {
         STARTWORD();
 
         if (EndWord || currentWord.Length == 0) {
-
             continue;
         }
 

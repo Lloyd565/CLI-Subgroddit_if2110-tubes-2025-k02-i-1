@@ -17,4 +17,7 @@ void str_copy(char *dest, const char *src, int maxLen);
 /* Konversi Word (mesin kata) ke C-string biasa */
 void WordToCString(Word w, char *str, int maxLen);
 
+/* Menggabungkan 2 buah string berbeda*/
+void StrConcat(char *dest, const char *src);
+
 #endif

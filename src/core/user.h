@@ -58,6 +58,8 @@ User   *FindUserById(UserList *L, const char *id);
 boolean IsUsernameAvailable(UserList *L, const char *username);
 void    GenerateNextUserId(UserList *L, char *bufferId, int bufferSize);
 
+void PrintListUsers(UserList L);
+
 /* ====== AUTENTIKASI ====== */
 /* Mengecek apakah password input memenuhi panjang 8–20 karakter */
 boolean CheckPasswordPolicy(const char *passwordInput);

@@ -151,6 +151,14 @@ void ADVLINE() {
     if (currentChar == '\n') {
         ADVFILE();
     }
+    
+    if (currentChar != EOF) {
+        EndWord = false;
+        CopyWordCSV();
+    } else {
+        EndWord = true;
+        EOP = true;
+    }
 }
 
 void CLOSEWORDFILE() {
