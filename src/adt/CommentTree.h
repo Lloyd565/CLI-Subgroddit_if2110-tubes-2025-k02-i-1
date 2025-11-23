@@ -133,4 +133,6 @@ void deleteAllChild(CommentTree tree);
  */
 boolean deleteTree(CommentTree tree);
 
+
+void ShowAllChildren(CommentTree parent, char indentation[]);
 #endif
