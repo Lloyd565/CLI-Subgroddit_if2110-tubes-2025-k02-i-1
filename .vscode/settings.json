@@ -1,5 +1,6 @@
 {
     "files.associations": {
+        "*.embeddedhtml": "html",
         "*.dbclient-js": "javascript",
         "random": "cpp",
         "array": "cpp",
@@ -23,6 +24,8 @@
         "boolean.h": "c",
         "user.h": "c",
         "mesinkata.h": "c",
-        "stdio.h": "c"
+        "stdio.h": "c",
+        "commenttree.h": "c",
+        "post.h": "c"
     }
 }

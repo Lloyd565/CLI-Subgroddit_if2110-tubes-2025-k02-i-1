@@ -186,7 +186,7 @@ void WordToString(Word w, char *str) {
     for (i = 0; i < w.Length; i++) {
         str[i] = w.TabWord[i];
     }
-    str[w.Length] = '\0';   /* akhiri dengan '\0' */
+    str[w.Length] = '\0';
 }
 
 /* Konversi Word yang berisi digit ke integer (tanpa string.h / atoi) */
