@@ -63,6 +63,7 @@ Post *findPostByID(ListPost *L, char id[]) {
         if (strcmp(curr->post->id, id) == 0) return curr->post;
         curr = curr->next;
     }
+    return NULL;
 }
 
 // Helper Merge Sort //

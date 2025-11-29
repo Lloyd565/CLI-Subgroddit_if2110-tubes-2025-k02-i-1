@@ -10,7 +10,7 @@
 #define MAX_SUB_NAME 256
 
 // Definisi structur awal Subgroddit
-typedef struct {
+typedef struct subgroddit {
     char id[5];                    
     char name[MAX_SUB_NAME];        
     ListPost posts;                 
