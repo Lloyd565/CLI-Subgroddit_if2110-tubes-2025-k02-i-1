@@ -226,5 +226,3 @@ Word StringToWord(char *str) {
 
     return w;
 }
-
-
