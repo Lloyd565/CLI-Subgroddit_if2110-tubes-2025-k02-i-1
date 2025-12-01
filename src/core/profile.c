@@ -39,3 +39,12 @@ void ShowUserProfile(UserList *users,
     printf("(Belum ada implementasi modul Post – TODO)\n");
     printf("---------------------\n");
 }
+
+void HandleProfileCommand(const char *targetUsername) {
+    if (!isLoggedIn || currentUser == NULL) {
+        printf("Anda harus login terlebih dahulu untuk melihat profil!\n");
+        return;
+    }
+    
+    ShowUserProfile(&userList, currentUser->username, targetUsername);
+}
