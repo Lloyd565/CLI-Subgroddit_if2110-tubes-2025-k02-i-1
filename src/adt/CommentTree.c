@@ -23,6 +23,8 @@ CommentTree CreateRoot(){
 CommentTree createTreeNode(int id,char content[]){
     CommentTree pohon=(CommentTree) malloc(sizeof(tree_node));
     pohon->id=id;
+    pohon->upVote=0;
+    pohon->downVote=0;
     pohon->numChildren=0;
     pohon->parent=NULL;
     pohon->children=NULL;
@@ -48,8 +50,10 @@ void showChildren(CommentTree parent){
     for (int i = 0; i < parent->numChildren; i++)
     {
         if(i==parent->numChildren-1){
-            printf("└──%s\n   Comment/Reply Id=%d\n", parent->children[i]->content,parent->children[i]->id);
-        } else printf("├──%s\n│  Comment/Reply Id=%d\n│\n", parent->children[i]->content,parent->children[i]->id);
+            printf("└──%s\n   Comment/Reply Id=%d ↑ %d ↓ %d\n", parent->children[i]->content, parent->children[i]->id, parent->children[i]->upVote, parent->children[i]->downVote);
+        } else {
+            printf("├──%s\n│  Comment/Reply Id=%d ↑ %d ↓ %d\n│\n", parent->children[i]->content, parent->children[i]->id, parent->children[i]->upVote, parent->children[i]->downVote);
+        }
     }
 }
 CommentTree searchbyid(CommentTree root, int id) {

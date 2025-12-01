@@ -21,16 +21,28 @@ void deleteComment(CommentTree root,int targetId){
     printf("comment with id %d successfully deleted\n",targetId);
 }
 
-boolean upvoteComment(int commentId, char *userId) {
-    return upvote(userId, commentId, COMMENT_TYPE);
+boolean upvoteComment(Post *post, int commentId, char *userId) {
+    boolean result = upvote(userId, commentId, COMMENT_TYPE);
+    if (result) {
+        updateCommentVoteCounts(post->root, commentId);
+    }
+    return result;
 }
 
-boolean downvoteComment(int commentId, char *userId) {
-    return downvote(userId, commentId, COMMENT_TYPE);
+boolean downvoteComment(Post *post, int commentId, char *userId) {
+    boolean result = downvote(userId, commentId, COMMENT_TYPE);
+    if (result) {
+        updateCommentVoteCounts(post->root, commentId);
+    }
+    return result;
 }
 
-boolean unvoteComment(int commentId, char *userId) {
-    return unvote(userId, commentId, COMMENT_TYPE);
+boolean unvoteComment(Post *post, int commentId, char *userId) {
+    boolean result = unvote(userId, commentId, COMMENT_TYPE);
+    if (result) {
+        updateCommentVoteCounts(post->root, commentId);
+    }
+    return result;
 }
 
 boolean hasUserVotedComment(int commentId, char *userId) {

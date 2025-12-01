@@ -13,6 +13,8 @@ typedef struct tree_node* CommentTree;
 typedef struct tree_node {
     char *content;
     int id;
+    int upVote;
+    int downVote;
     int numChildren;          
     CommentTree parent;
     CommentTree *children;

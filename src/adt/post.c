@@ -1,4 +1,5 @@
 #include "post.h"
+#include "../core/vote.h"
 
 Post *createPost(char Postcontent[],char id[],char title[], char author[]){
     Post *post=malloc(sizeof(Post));
@@ -37,9 +38,22 @@ void displayPost(Post post){
     printf("komentar: \n");
     showChildren(post.root);
 }
-void upVotePost(Post *post){ 
-    post->upVote++;
+void upVotePost(Post *post, char *userId){ 
+    if (upvote(userId, atoi(post->id), POST_TYPE)) {
+        post->upVote++;
+    }
 }
-void downVotePost(Post *post){
-    post->downVote++;
+void downVotePost(Post *post, char *userId){
+    if (downvote(userId, atoi(post->id), POST_TYPE)) {
+        post->downVote++;
+    }
+}
+void unvotePost(Post *post, char *userId,int voteType){
+    if (unvote(userId, atoi(post->id), POST_TYPE)) {
+       if(voteType==1){
+        post->upVote--;
+       } else{
+        post->downVote--;
+       }
+    }
 }

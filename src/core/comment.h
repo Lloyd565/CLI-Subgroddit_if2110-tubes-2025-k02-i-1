@@ -3,6 +3,7 @@
 
 #include "../adt/CommentTree.h"
 #include "../adt/boolean.h"
+#include "../adt/post.h"
 #include "vote.h"
 
 /**
@@ -19,11 +20,6 @@
  */
 void postComment(CommentTree root,int targetId,char comment[]);
 
-// Comment voting functions
-boolean upvoteComment(int commentId, char *userId);
-boolean downvoteComment(int commentId, char *userId);
-boolean unvoteComment(int commentId, char *userId);
-boolean hasUserVotedComment(int commentId, char *userId);
 
 /**
  * @brief Displays a specific comment and all its replies.
@@ -43,6 +39,14 @@ void ShowComment(CommentTree root,int targetId);
  * @pre targetId must exist in the comment tree and not be -1
  * @post The target comment and all its replies are permanently removed
  */
-void deleteComment(CommentTree root,int targetId);
 
+void deleteComment(CommentTree root,int targetId);
+//to upvote
+boolean upvoteComment(Post *post, int commentId, char *userId);
+//to downvote
+boolean downvoteComment(Post *post, int commentId, char *userId);
+//to unvote
+boolean unvoteComment(Post *post, int commentId, char *userId);
+//to check
+boolean hasUserVotedComment(int commentId, char *userId);
 #endif
