@@ -1,5 +1,18 @@
-#include "comment.h"
+#include "commentController.h"
+#include "postController.h"
+void COMMENT(char postID[],int commentID){
+    Post *post=findPostByIdGlobal(postID);
+    printf("Masukkan isi komentar: ");
+    char konten[100];
+    scanf("%s",konten); //nanti ganti dengan string.h punya richard
+    postComment(post->root,commentID,konten);
+}
+void DELETE_COMMENT(char postID[], int commentID){
+    Post *post=findPostByIdGlobal(postID);
+    deleteComment(post->root,commentID);
+}
 
+//helper
 void postComment(CommentTree root,int targetId,char comment[]){
     CommentTree target= searchbyid(root,targetId);
     if(target==NULL) {printf("reply/comment with this id does not found\n"); return;}    

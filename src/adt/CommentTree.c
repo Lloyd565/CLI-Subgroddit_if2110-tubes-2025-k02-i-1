@@ -11,7 +11,7 @@ int getNextGlobalCommentId() {
     return globalCommentIdCounter++;
 }
 
-CommentTree createTreeNodeWithGlobalId(char content[]) {
+CommentTree createTreeNodeWithGlobalId(char content[],char author) {
     int globalId = getNextGlobalCommentId();
     return createTreeNode(globalId, content);
 }
