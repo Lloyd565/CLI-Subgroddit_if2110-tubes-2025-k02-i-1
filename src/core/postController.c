@@ -17,6 +17,7 @@ void POST(){
     Post *post=createPost(konten,ini,judul,currentUser->id);
     insertPost(&subgroddit->posts,post);
     PostBiggestID++;
+    post->subgroddit=&subgroddit;
     printf("Post berhasil dibuat dengan ID: %s di Subgroddit %s\n",ini,namasubgroddit);
 }
 void VIEW_POST(char postID[]){
