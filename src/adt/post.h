@@ -1,12 +1,15 @@
 #ifndef POST_H
 #define POST_H
-#include "string.h"
+#include "../utils/string.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include "CommentTree.h"
 #include "subgroddit.h"
 #include "boolean.h"
 #include "../core/user.h"
+
+typedef struct subgroddit SubGroddit;
+
 typedef struct post
 {
     char *content;
@@ -24,6 +27,6 @@ Post *createPost(char Postcontent[],char id[],char title[], char author[]);
 void deletePost(Post *target);
 void editPost(char newContent[],Post *post);
 void displayPost(Post post);
-void upVotePost(Post *post, char *userId);
-void downVotePost(Post *post, char *userId);
+void upVotePost(Post *post);
+void downVotePost(Post *post);
 #endif

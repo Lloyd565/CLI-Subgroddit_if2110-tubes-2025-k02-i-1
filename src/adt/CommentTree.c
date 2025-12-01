@@ -1,6 +1,6 @@
 
 #include "CommentTree.h"
-#include "user.h"
+#include "../core/user.h"
 int globalCommentIdCounter = 1;
 
 void initGlobalCommentId() {

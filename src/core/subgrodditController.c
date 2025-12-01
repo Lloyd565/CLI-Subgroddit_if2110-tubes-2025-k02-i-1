@@ -1,10 +1,19 @@
 #include "subgrodditController.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stddef.h>
+
 ListSubGroddit subgroddits;
 int SubGrodditBiggestID=0;
 void CREATE_SUBGRODDIT(char subgrodditname[]){
+    char idStr[5];
+    sprintf(idStr, "%d", SubGrodditBiggestID);
+
     if (findSubGrodditByName(&subgroddits,subgrodditname)!=NULL) {printf("Subgroddit r/programming sudah ada!\nGunakan nama lain untuk Subgroddit baru."); return;}
-    SubGroddit *newsubgroddit=createSubGroddit(SubGrodditBiggestID,subgrodditname);
+    SubGroddit *newsubgroddit=createSubGroddit(idStr, subgrodditname);
     insertSubGroddit(&subgroddits,newsubgroddit);
+    SubGrodditBiggestID++;
 }
 //todo: ganti strcmp dengan string,h kita
 void VIEW_SUBGRODDIT(char subgrodditname[], char mode[],char order[]){

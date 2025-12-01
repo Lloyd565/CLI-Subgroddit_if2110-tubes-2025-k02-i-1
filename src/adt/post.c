@@ -40,7 +40,7 @@ void deletePost(Post *target){
 }
 void editPost(char newContent[],Post *post){
     free(post->content);
-    post->content=malloc(strlen(newContent)+1);
+    post->content=malloc(str_len(newContent)+1);
     strcpy(post->content, newContent);
 }
 void displayPost(Post post){
@@ -53,4 +53,12 @@ void displayPost(Post post){
     printf("↑ %d   ↓ %d\n\n",post.upVote,post.downVote);
     printf("komentar: \n");
     showChildren(post.root);
+}
+
+void upVotePost(Post *post) {
+    if (post != NULL) post->upVote++;
+}
+
+void downVotePost(Post *post) {
+    if (post != NULL) post->downVote++;
 }
