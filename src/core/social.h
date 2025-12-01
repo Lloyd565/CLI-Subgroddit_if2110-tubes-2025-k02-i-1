@@ -1,7 +1,7 @@
 #ifndef CORE_SOCIAL_H
 #define CORE_SOCIAL_H
 
-#include "adt/social/socialGraph.h"
+#include "adt/socialGraph.h"
 #include "core/user.h"
 
 extern Graph socialGraph;
