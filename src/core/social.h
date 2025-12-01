@@ -38,5 +38,13 @@ int GetFollowersCount(const char *username);
 // Dipanggil saat menampilkan jumlah following di profile
 int GetFollowingCount(const char *username);
 
+// Cek apakah follower mengikuti target
+boolean IsUserFollowing (const char * follower, const char *target);
+
+// Menyimpan data social graph ke file CSV. Return true jika berhasil, false jika tidak.
+boolean SaveSocialData(const char *filename);
+
+// Memuat data social graph dari file CSV. Return true jika berhasil, false jika tidak.
+boolean LoadSocialData(const char *filename);
 
 #endif
