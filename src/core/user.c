@@ -280,22 +280,3 @@ void LogoutUser(void) {
     currentUser = NULL;
 }
 
-// void PrintListUsers(UserList L) {
-//     UserAddress p = L.first;
-
-//     if (p == NULL) {
-//         printf("UserList kosong\n");
-//         return;
-//     }
-//     printf("===Daftar User===\n");
-//     while (p != NULL) {
-//         printf("ID          : %s\n", p->info.id);
-//         printf("Username    : %s\n", p->info.username);
-//         printf("Password    : %s\n", p->info.password);
-//         printf("Karma       : %d\n", p->info.karma);
-//         printf("Created At  : %s\n", p->info.created_at);
-//         printf("------------------------------------\n");
-
-//         p = p->next;
-//     }
-//}

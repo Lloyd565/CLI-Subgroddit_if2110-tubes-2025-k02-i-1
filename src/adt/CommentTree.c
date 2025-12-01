@@ -1,6 +1,21 @@
 
 #include "CommentTree.h"
 
+int globalCommentIdCounter = 1;
+
+void initGlobalCommentId() {
+    globalCommentIdCounter = 1;
+}
+
+int getNextGlobalCommentId() {
+    return globalCommentIdCounter++;
+}
+
+CommentTree createTreeNodeWithGlobalId(char content[]) {
+    int globalId = getNextGlobalCommentId();
+    return createTreeNode(globalId, content);
+}
+
 CommentTree CreateRoot(){
     return createTreeNode(-1,".");
 }
@@ -8,6 +23,8 @@ CommentTree CreateRoot(){
 CommentTree createTreeNode(int id,char content[]){
     CommentTree pohon=(CommentTree) malloc(sizeof(tree_node));
     pohon->id=id;
+    pohon->upVote=0;
+    pohon->downVote=0;
     pohon->numChildren=0;
     pohon->parent=NULL;
     pohon->children=NULL;
@@ -33,8 +50,10 @@ void showChildren(CommentTree parent){
     for (int i = 0; i < parent->numChildren; i++)
     {
         if(i==parent->numChildren-1){
-            printf("└──%s\n   Comment/Reply Id=%d\n", parent->children[i]->content,parent->children[i]->id);
-        } else printf("├──%s\n│  Comment/Reply Id=%d\n│\n", parent->children[i]->content,parent->children[i]->id);
+            printf("└──%s\n   Comment/Reply Id=%d ↑ %d ↓ %d\n", parent->children[i]->content, parent->children[i]->id, parent->children[i]->upVote, parent->children[i]->downVote);
+        } else {
+            printf("├──%s\n│  Comment/Reply Id=%d ↑ %d ↓ %d\n│\n", parent->children[i]->content, parent->children[i]->id, parent->children[i]->upVote, parent->children[i]->downVote);
+        }
     }
 }
 void ShowAllChildren(CommentTree parent, char indentation[]){
@@ -59,17 +78,6 @@ CommentTree searchbyid(CommentTree root, int id) {
         if (found != NULL) return found;
     }
     return NULL;
-}
-int findCurrentBiggestId(CommentTree root){
-    if (root->numChildren == 0) return root->id;
-    int maxId = root->id;
-    for (int i = 0; i < root->numChildren; i++) {
-        int childMaxId = findCurrentBiggestId(root->children[i]);
-        if (childMaxId > maxId) {
-            maxId = childMaxId;
-        }
-    }
-    return maxId;
 }
 boolean delete1Children(CommentTree parent,CommentTree child){
     if(parent->numChildren==0) return false;

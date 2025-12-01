@@ -4,9 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "CommentTree.h"
-
-typedef struct SubGroddit SubGroddit;
-
+#include "boolean.h"
 typedef struct post
 {
     char *content;
@@ -23,6 +21,6 @@ Post *createPost(char Postcontent[],char id[],char title[], char author[]);
 void deletePost(Post *target);
 void editPost(char newContent[],Post *post);
 void displayPost(Post post);
-void upVotePost(Post *post);
-void downVotePost(Post *post);
+void upVotePost(Post *post, char *userId);
+void downVotePost(Post *post, char *userId);
 #endif

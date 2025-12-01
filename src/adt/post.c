@@ -1,24 +1,5 @@
 #include "post.h"
-#include "subgroddit.h"
-#include "utils/string.h"
-#include <string.h>
-
-// Post *createPost(char Postcontent[],char id[],char title[], char author[]){
-//     Post *post=malloc(sizeof(Post));
-//     post->content=malloc(strlen(Postcontent)+1);
-//     strcpy(post->content,Postcontent);
-//     post->content=malloc(strlen(title)+1);
-//     strcpy(post->title,title);
-//     post->content=malloc(strlen(author)+1);
-//     strcpy(post->author,author);
-
-//     post->upVote=0;
-//     post->downVote=0;
-//     strcpy(post->id,id);
-//     post->root= CreateRoot();
-// }
-
-// ada leak
+#include "../core/vote.h"
 
 Post *createPost(char Postcontent[],char id[],char title[], char author[]){
     Post *post=malloc(sizeof(Post));
@@ -77,9 +58,22 @@ void displayPost(Post post){
     printf("komentar: \n");
     showChildren(post.root);
 }
-void upVotePost(Post *post){ 
-    post->upVote++;
+void upVotePost(Post *post, char *userId){ 
+    if (upvote(userId, atoi(post->id), POST_TYPE)) {
+        post->upVote++;
+    }
 }
-void downVotePost(Post *post){
-    post->downVote++;
+void downVotePost(Post *post, char *userId){
+    if (downvote(userId, atoi(post->id), POST_TYPE)) {
+        post->downVote++;
+    }
+}
+void unvotePost(Post *post, char *userId,int voteType){
+    if (unvote(userId, atoi(post->id), POST_TYPE)) {
+       if(voteType==1){
+        post->upVote--;
+       } else{
+        post->downVote--;
+       }
+    }
 }

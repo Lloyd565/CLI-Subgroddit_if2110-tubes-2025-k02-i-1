@@ -1,5 +1,6 @@
 /* === Definisi penggunaan header ADT === */
 #include "subgroddit.h"
+#include "post.h"
 #include <string.h>
 
 /* === Implementasi fungsi ADT === */
