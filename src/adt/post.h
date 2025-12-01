@@ -6,6 +6,7 @@
 #include "CommentTree.h"
 #include "subgroddit.h"
 #include "boolean.h"
+#include "../core/user.h"
 typedef struct post
 {
     char *content;

@@ -42,7 +42,7 @@ void displayPost(Post post){
     printf("═══════════════════════════════════════\n");
     printf("[%s] ",post.subgroddit->name);
     printf("%s\n",post.title);
-    printf("oleh: %s\n",post.author_id);
+    printf("oleh: %s\n",FindUserById(&userList,post.author_id)->username);
     printf("═══════════════════════════════════════\n");
     printf("%s\n",post.content);
     printf("↑ %d   ↓ %d\n\n",post.upVote,post.downVote);
