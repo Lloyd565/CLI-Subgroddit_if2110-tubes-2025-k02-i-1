@@ -13,7 +13,7 @@ void POST(){
     scanf("%s",konten); //nanti ganti pake mesin kata
     SubGroddit *subgroddit=findSubGrodditByName(&subgroddits,namasubgroddit);
     char ini[100];
-    sprintf(ini,"POST%d",PostBiggestID); //todo: ganti dengan string.h buatan richard
+    sprintf(ini,"P%03d",PostBiggestID); //todo: ganti dengan string.h buatan richard
     Post *post=createPost(konten,ini,judul,currentUser->id);
     insertPost(&subgroddit->posts,post);
     PostBiggestID++;
