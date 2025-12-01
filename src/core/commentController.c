@@ -1,5 +1,6 @@
 #include "commentController.h"
 #include "postController.h"
+#include "user.h"
 void COMMENT(char postID[],int commentID){
     Post *post=findPostByIdGlobal(postID);
     printf("Masukkan isi komentar: ");
@@ -16,7 +17,7 @@ void DELETE_COMMENT(char postID[], int commentID){
 void postComment(CommentTree root,int targetId,char comment[]){
     CommentTree target= searchbyid(root,targetId);
     if(target==NULL) {printf("reply/comment with this id does not found\n"); return;}    
-    CommentTree newComment = createTreeNodeWithGlobalId(comment);
+    CommentTree newComment = createTreeNodeWithGlobalId(comment,currentUser->id);
     insertNode(target, newComment);
     printf("Successfully post comment/reply with global id %d\n", newComment->id);
 }

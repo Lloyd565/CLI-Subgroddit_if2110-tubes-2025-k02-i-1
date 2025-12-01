@@ -11,16 +11,16 @@ int getNextGlobalCommentId() {
     return globalCommentIdCounter++;
 }
 
-CommentTree createTreeNodeWithGlobalId(char content[],char author) {
+CommentTree createTreeNodeWithGlobalId(char content[],char author_id[]) {
     int globalId = getNextGlobalCommentId();
-    return createTreeNode(globalId, content);
+    return createTreeNode(globalId, content, author_id);
 }
 
 CommentTree CreateRoot(){
-    return createTreeNode(-1,".");
+    return createTreeNode(-1,".","-");
 }
 
-CommentTree createTreeNode(int id,char content[]){
+CommentTree createTreeNode(int id,char content[],char author_id[]){ //nanti ganti pake string.h
     CommentTree pohon=(CommentTree) malloc(sizeof(tree_node));
     pohon->id=id;
     pohon->upVote=0;
@@ -29,6 +29,7 @@ CommentTree createTreeNode(int id,char content[]){
     pohon->parent=NULL;
     pohon->children=NULL;
     pohon->content=malloc(strlen(content)+1);
+    strcpy(pohon->author_id, author_id);
     strcpy(pohon->content, content);
     return pohon;
 }

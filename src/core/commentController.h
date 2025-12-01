@@ -4,16 +4,10 @@
 #include "../adt/CommentTree.h"
 #include "../adt/boolean.h"
 #include "../adt/post.h"
-#include "vote.h"
+#include "voteController.h"
 
-
-void COMMENT(char postID[],int commentID){
-    Post *post=findPostByIdGlobal(postID);
-    printf("Masukkan isi komentar: ");
-    char konten[100];
-    scanf("%s",konten); //nanti ganti dengan string.h punya richard
-    postComment(post->root,commentID,konten);
-}
+//sesuai nama fitur di spek
+void COMMENT(char postID[],int commentID);
 void DELETE_COMMENT(char postID[], int commentID);
 
 //helpers

@@ -1,5 +1,4 @@
 #include "post.h"
-#include "../core/vote.h"
 
 Post *createPost(char Postcontent[],char id[],char title[], char author[]){
     Post *post=malloc(sizeof(Post));
@@ -9,22 +8,15 @@ Post *createPost(char Postcontent[],char id[],char title[], char author[]){
         free(post);
         return NULL;
     }
-    str_copy(post->content, Postcontent, str_len(Postcontent)+1);
+    strcpy(post->content, Postcontent);
     post->title=malloc(str_len(title)+1);
     if (post->title == NULL) {
         free(post->content);
         free(post);
         return NULL;
     }
-    str_copy(post->title, title, str_len(title)+1);
-    post->author=malloc(str_len(author)+1);
-    if (post->author == NULL) {
-        free(post->content);
-        free(post->title);
-        free(post);
-        return NULL;
-    }
-    str_copy(post->author, author, str_len(author)+1);
+    strcpy(post->title, title);
+    strcpy(post->author_id, author);
 
     post->upVote=0;
     post->downVote=0;
@@ -38,7 +30,6 @@ Post *createPost(char Postcontent[],char id[],char title[], char author[]){
 void deletePost(Post *target){
     free(target->content);
     free(target->title);
-    free(target->author);
     deleteTree(target->root);
     free(target);
 }
@@ -51,29 +42,10 @@ void displayPost(Post post){
     printf("═══════════════════════════════════════\n");
     printf("[%s] ",post.subgroddit->name);
     printf("%s\n",post.title);
-    printf("oleh: %s\n",post.author);
+    printf("oleh: %s\n",post.author_id);
     printf("═══════════════════════════════════════\n");
     printf("%s\n",post.content);
     printf("↑ %d   ↓ %d\n\n",post.upVote,post.downVote);
     printf("komentar: \n");
     showChildren(post.root);
-}
-void upVotePost(Post *post, char *userId){ 
-    if (upvote(userId, atoi(post->id), POST_TYPE)) {
-        post->upVote++;
-    }
-}
-void downVotePost(Post *post, char *userId){
-    if (downvote(userId, atoi(post->id), POST_TYPE)) {
-        post->downVote++;
-    }
-}
-void unvotePost(Post *post, char *userId,int voteType){
-    if (unvote(userId, atoi(post->id), POST_TYPE)) {
-       if(voteType==1){
-        post->upVote--;
-       } else{
-        post->downVote--;
-       }
-    }
 }

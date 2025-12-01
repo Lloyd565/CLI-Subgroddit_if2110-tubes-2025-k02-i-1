@@ -10,7 +10,7 @@ typedef struct post
 {
     char *content;
     char *title;
-    char *author;
+    char author_id[9];
     CommentTree root;
     SubGroddit *subgroddit;
     int upVote;

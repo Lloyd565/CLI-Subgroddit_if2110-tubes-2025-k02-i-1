@@ -14,7 +14,7 @@ void POST(){
     SubGroddit *subgroddit=findSubGrodditByName(&subgroddits,namasubgroddit);
     char ini[100];
     sprintf(ini,"POST%d",PostBiggestID); //todo: ganti dengan string.h buatan richard
-    Post *post=createPost(konten,ini,judul,currentUser->username);
+    Post *post=createPost(konten,ini,judul,currentUser->id);
     insertPost(&subgroddit->posts,post);
     PostBiggestID++;
     printf("Post berhasil dibuat dengan ID: %s di Subgroddit %s\n",ini,namasubgroddit);
@@ -33,7 +33,7 @@ void DELETE_POST(char postID[]){
         if (currentNode->sub != NULL) {
             Post *foundPost = findPostByID(&(currentNode->sub->posts), postID);
             if (foundPost != NULL) {
-                if(strcmp(foundPost->author,currentUser->username)) { 
+                if(strcmp(foundPost->author_id,currentUser->id)) { 
                     printf("Anda bukan pembuat post %s! Hanya pembuat post yang dapat menghapus postingan ini",postID);
                     return;
                 }

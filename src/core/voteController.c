@@ -9,7 +9,7 @@ void UPVOTE_POST(char target[]){
         printf("post tidak ditemukan");
         return;
     }
-    if(!strcmp(post->author,currentUser->username)){ //ganti pakai string.h
+    if(!strcmp(post->author_id,currentUser->id)){ //ganti pakai string.h
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
@@ -27,7 +27,7 @@ void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak 
         printf("post tidak ditemukan");
         return;
     }
-    if(!strcmp(post->author,currentUser->username)){
+    if(!strcmp(post->author_id,currentUser->id)){
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
@@ -59,7 +59,7 @@ void UPVOTE_COMMENT(char PostID[],int target){
         printf("Comment tidak ditemukan");
         return;
     }
-    if(!strcmp(comment->author,currentUser->username)){ //nanti tambahin comment->author
+    if(!strcmp(comment->author_id,currentUser->id)){ //nanti tambahin comment->author
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
@@ -77,7 +77,7 @@ void DOWNVOTE_COMMENT(char PostID[],int target){
         printf("Comment tidak ditemukan");
         return;
     }
-    if(!strcmp(comment->author,currentUser->username)){ //nanti tambahin comment->author
+    if(!strcmp(comment->author_id,currentUser->id)){ //nanti tambahin comment->author
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
