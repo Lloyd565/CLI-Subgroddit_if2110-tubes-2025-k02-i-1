@@ -18,4 +18,25 @@ static int getUserIndexById(const char *userId);
 // Mendapatkan username berdasarkan index user dalam userList
 static const char* getUsernameByIndex(int index);
 
+// Operasi follow, return true jika berhasil, false jika tidak
+boolean FollowUser(const char *followerUsername, const char *targetUsername, char *errorMsg, int errorSize);
+
+// Operasi unfollow, return true jika berhasil, false jika tidak
+boolean UnfollowUser(const char *followerUsername, const char *targetUsername, char *errorMsg, int errorSize);
+
+// Menampilkan daftar followers dari user dengan username tertentu
+void ShowFollowers(const char *username);
+
+// Menampilkan daftar following dari user dengan username tertentu
+void ShowFollowing(const char *username);
+
+// Getter jumlah followers dari user dengan username tertentu
+// Dipanggil saat menampilkan jumlah follower di profile
+int GetFollowersCount(const char *username);
+
+// Getter jumlah following dari user dengan username tertentu
+// Dipanggil saat menampilkan jumlah following di profile
+int GetFollowingCount(const char *username);
+
+
 #endif

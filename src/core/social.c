@@ -142,3 +142,123 @@ boolean UnfollowUser(const char *followerUsername, const char *targetUsername, c
     if (errorMsg) str_copy(errorMsg, "", errorSize);
     return true;
 }
+
+void ShowFollowers(const char *username) {
+    if (!isLoggedIn) {
+        printf("Anda harus login terlebih dahulu!\n");
+        return;
+    }
+    
+    User *target = FindUserByUsername(&userList, username);
+    if (target == NULL) {
+        printf("Pengguna dengan username %s tidak ditemukan!\n", username);
+        return;
+    }
+    
+    int targetIdx = getUserIndexByUsername(username);
+    if (targetIdx == -1) {
+        printf("Terjadi kesalahan dalam sistem!\n");
+        return;
+    }
+    
+    int count = 0;
+    int *followers = getFollowers(socialGraph, targetIdx, &count);
+    
+    printf("\n");
+    printf("═══════════════════════════════════\n");
+    printf("Pengikut %s:\n", username);
+    printf("═══════════════════════════════════\n");
+    
+    if (count == 0) {
+        printf("%s belum memiliki pengikut.\n", username);
+    } else {
+        int i;
+        for (i = 0; i < count; i++) {
+            const char *followerName = getUsernameByIndex(followers[i]);
+            if (followerName != NULL) {
+                printf("%d. %s\n", i + 1, followerName);
+            }
+        }
+    }
+    printf("═══════════════════════════════════\n\n");
+    
+    if (followers != NULL) {
+        free(followers);
+    }
+}
+
+void ShowFollowing(const char *username) {
+    if (!isLoggedIn) {
+        printf("Anda harus login terlebih dahulu!\n");
+        return;
+    }
+    
+    User *target = FindUserByUsername(&userList, username);
+    if (target == NULL) {
+        printf("Pengguna dengan username %s tidak ditemukan!\n", username);
+        return;
+    }
+    
+    int targetIdx = getUserIndexByUsername(username);
+    if (targetIdx == -1) {
+        printf("Terjadi kesalahan dalam sistem!\n");
+        return;
+    }
+    
+    int count = 0;
+    int *following = getFollowing(socialGraph, targetIdx, &count);
+    
+    printf("\n");
+    printf("═══════════════════════════════════\n");
+    printf("%s mengikuti:\n", username);
+    printf("═══════════════════════════════════\n");
+    
+    if (count == 0) {
+        printf("%s belum mengikuti siapa pun.\n", username);
+    } else {
+        int i;
+        for (i = 0; i < count; i++) {
+            const char *followingName = getUsernameByIndex(following[i]);
+            if (followingName != NULL) {
+                printf("%d. %s\n", i + 1, followingName);
+            }
+        }
+    }
+    printf("═══════════════════════════════════\n\n");
+    
+    if (following != NULL) {
+        free(following);
+    }
+}
+
+int GetFollowersCount(const char *username) {
+    int targetIdx = getUserIndexByUsername(username);
+    if (targetIdx == -1) {
+        return 0;
+    }
+    
+    int count = 0;
+    int *followers = getFollowers(socialGraph, targetIdx, &count);
+    
+    if (followers != NULL) {
+        free(followers);
+    }
+    
+    return count;
+}
+
+int GetFollowingCount(const char *username) {
+    int targetIdx = getUserIndexByUsername(username);
+    if (targetIdx == -1) {
+        return 0;
+    }
+    
+    int count = 0;
+    int *following = getFollowing(socialGraph, targetIdx, &count);
+    
+    if (following != NULL) {
+        free(following);
+    }
+    
+    return count;
+}
