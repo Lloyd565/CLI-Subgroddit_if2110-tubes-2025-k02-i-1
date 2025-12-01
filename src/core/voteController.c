@@ -19,6 +19,7 @@ void UPVOTE_POST(char target[]){
         return;
     } 
     post->upVote++;
+    FindUserById(&userList,post->author_id)->karma++;
     printf("Anda berhasil memberikan upvote pada post [P001]");
 }
 void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak ditemukan
@@ -37,6 +38,7 @@ void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak 
         return;
     } 
     post->downVote++;
+    FindUserById(&userList,post->author_id)->karma--;
     printf("Anda berhasil memberikan down pada post ini");
 }
 void UNDO_VOTE_POST(char target[]){
@@ -48,8 +50,10 @@ void UNDO_VOTE_POST(char target[]){
     } 
     if(retcode==1){
         post->upVote--;
+        FindUserById(&userList,post->author_id)->karma--;
     } else{
         post->downVote--;
+        FindUserById(&userList,post->author_id)->karma++;
     }
     printf("Anda berhasil melakukan unvote pada post ini");
 }
@@ -69,6 +73,7 @@ void UPVOTE_COMMENT(char PostID[],int target){
         return;
     }
     comment->upVote++;
+    FindUserById(&userList,comment->author_id)->karma++;
     printf("Anda berhasil memberikan upvote pada comment ini");
 }
 void DOWNVOTE_COMMENT(char PostID[],int target){
@@ -87,6 +92,7 @@ void DOWNVOTE_COMMENT(char PostID[],int target){
         return;
     } 
     comment->downVote++;
+    FindUserById(&userList,comment->author_id)->karma--;
     printf("Anda berhasil memberikan downvote pada comment ini");
 }
 void UNDO_VOTE_COMMENT(char PostID[],int target){
@@ -102,8 +108,10 @@ void UNDO_VOTE_COMMENT(char PostID[],int target){
     } 
     if(retcode==1){
         comment->upVote--;
+        FindUserById(&userList,comment->author_id)->karma--;
     } else{
         comment->downVote--;
+        FindUserById(&userList,comment->author_id)->karma++;
     }
     printf("Anda berhasil melakukan unvote pada comment ini");
 }
