@@ -12,4 +12,7 @@ void ShowUserProfile(UserList *users,
                      const char *viewerUsername,
                      const char *targetUsername);
 
+// Handle profile command                     
+void HandleProfileCommand(const char *targetUsername);
+
 #endif
