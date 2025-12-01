@@ -1,0 +1,38 @@
+#include "string.h"
+#include <stdio.h>  
+#include "../adt/mesinkata.h"
+
+
+int str_len(const char *s) {
+    int n = 0;
+    while (s[n] != '\0') n++;
+    return n;
+}
+
+boolean str_equal(const char *a, const char *b) {
+    int i = 0;
+    while (a[i] != '\0' && b[i] != '\0') {
+        if (a[i] != b[i]) return false;
+        i++;
+    }
+    return a[i] == b[i];
+}
+
+void str_copy(char *dest, const char *src, int maxLen) {
+    int i = 0;
+    while (i < maxLen - 1 && src[i] != '\0') {
+        dest[i] = src[i];
+        i++;
+    }
+    dest[i] = '\0';
+}
+
+void WordToCString(Word w, char *str, int maxLen) {
+    int len = w.Length;
+    if (len > maxLen - 1) len = maxLen - 1;
+
+    for (int i = 0; i < len; i++) {
+        str[i] = w.TabWord[i];
+    }
+    str[len] = '\0';
+}
