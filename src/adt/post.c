@@ -1,5 +1,6 @@
 #include "post.h"
 #include "../core/vote.h"
+#include <time.h>
 
 Post *createPost(char Postcontent[],char id[],char title[], char author[]){
     Post *post=malloc(sizeof(Post));
@@ -10,6 +11,10 @@ Post *createPost(char Postcontent[],char id[],char title[], char author[]){
     post->content=malloc(strlen(author)+1);
     strcpy(post->author,author);
 
+    time_t now = time(NULL);
+    struct tm *tm_info = localtime(&now);
+    strftime(post->created_at, sizeof(post->created_at), "%Y-%m-%d %H:%M:%S", tm_info);
+    
     post->upVote=0;
     post->downVote=0;
     strcpy(post->id,id);
