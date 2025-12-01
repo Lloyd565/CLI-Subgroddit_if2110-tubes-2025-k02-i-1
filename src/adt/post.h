@@ -12,6 +12,7 @@ typedef struct post
     char *content;
     char *title;
     char author_id[9];
+    char created_at[22];
     CommentTree root;
     SubGroddit *subgroddit;
     int upVote;
