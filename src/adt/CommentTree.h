@@ -4,6 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+// Global comment ID management
+extern int globalCommentIdCounter;
+
 typedef struct tree_node* CommentTree;
 
 typedef struct tree_node {
@@ -45,6 +49,33 @@ CommentTree CreateRoot();
  *       - parent initialized to NULL
  */
 CommentTree createTreeNode(int id, char content[]);
+
+/**
+ * @brief Creates a new comment tree node with globally unique ID and specified content.
+ * 
+ * @param content Text content to be stored in the node.
+ * @return CommentTree Pointer to the newly created node, or NULL if allocation fails
+ * 
+ * @pre content must be a valid null-terminated string
+ * @post A new tree node is created with:
+ *       - id set to next global unique ID
+ *       - content copied from the input string
+ *       - numChildren initialized to 0
+ *       - children initialized to NULL
+ *       - parent initialized to NULL
+ */
+CommentTree createTreeNodeWithGlobalId(char content[]);
+
+/**
+ * @brief Initialize the global comment ID counter system.
+ */
+void initGlobalCommentId();
+
+/**
+ * @brief Get the next global comment ID.
+ * @return int Next unique global comment ID
+ */
+int getNextGlobalCommentId();
 
 /**
  * @brief Inserts a child node under the specified parent node.

@@ -1,4 +1,9 @@
+#ifndef COMMENT_H
+#define COMMENT_H
+
 #include "../adt/CommentTree.h"
+#include "../adt/boolean.h"
+#include "vote.h"
 
 /**
  * @brief Posts a new comment as a reply to the specified target comment or post.
@@ -9,10 +14,16 @@
  * 
  * @pre root must be a valid CommentTree root node
  * @pre targetId must exist in the tree or use -1 for posting to the root
- * @post new comment is created as a child of the target node
- * @note id started from 0 and -1 is used to post comments directly to the post
+ * @post new comment is created as a child of the target node with globally unique ID
+ * @note Uses global comment ID system. Root ID is -1 for posting directly to the post
  */
 void postComment(CommentTree root,int targetId,char comment[]);
+
+// Comment voting functions
+boolean upvoteComment(int commentId, char *userId);
+boolean downvoteComment(int commentId, char *userId);
+boolean unvoteComment(int commentId, char *userId);
+boolean hasUserVotedComment(int commentId, char *userId);
 
 /**
  * @brief Displays a specific comment and all its replies.
@@ -33,3 +44,5 @@ void ShowComment(CommentTree root,int targetId);
  * @post The target comment and all its replies are permanently removed
  */
 void deleteComment(CommentTree root,int targetId);
+
+#endif

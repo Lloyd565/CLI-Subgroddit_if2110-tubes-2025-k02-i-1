@@ -1,6 +1,21 @@
 
 #include "CommentTree.h"
 
+int globalCommentIdCounter = 1;
+
+void initGlobalCommentId() {
+    globalCommentIdCounter = 1;
+}
+
+int getNextGlobalCommentId() {
+    return globalCommentIdCounter++;
+}
+
+CommentTree createTreeNodeWithGlobalId(char content[]) {
+    int globalId = getNextGlobalCommentId();
+    return createTreeNode(globalId, content);
+}
+
 CommentTree CreateRoot(){
     return createTreeNode(-1,".");
 }
@@ -46,17 +61,6 @@ CommentTree searchbyid(CommentTree root, int id) {
     }
     return NULL;
 }
-int findCurrentBiggestId(CommentTree root){
-    if (root->numChildren == 0) return root->id;
-    int maxId = root->id;
-    for (int i = 0; i < root->numChildren; i++) {
-        int childMaxId = findCurrentBiggestId(root->children[i]);
-        if (childMaxId > maxId) {
-            maxId = childMaxId;
-        }
-    }
-    return maxId;
-}
 boolean delete1Children(CommentTree parent,CommentTree child){
     if(parent->numChildren==0) return false;
     boolean found=false;
@@ -89,3 +93,9 @@ boolean deleteTree(CommentTree tree){
     free(tree);
     return true;
 }
+//tambahin pointer ke post (maybe not)
+//tambahin pointer ke author (nunggu struct User)
+//tambahin upvote dan downvote using core/vote.h
+//tambahin tanggal pembuatan
+//make your own sprintf, strlen, and strcpy
+//NOTE: Comment IDs are now globally unique across all posts
