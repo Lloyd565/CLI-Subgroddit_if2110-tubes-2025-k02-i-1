@@ -9,17 +9,18 @@ void IgnoreBlanks()
     /* Mengabaikan satu atau beberapa BLANK
        I.S. : currentChar sembarang
        F.S. : currentChar ≠ BLANK atau currentChar = MARK */
-    while (currentChar == BLANK || currentChar == '\n' || currentChar == '\r')
+    while (currentChar == BLANK)
     {
         ADV();
     }
 }
 
-static void WordEmpty(void) {
+void WordEmpty() {
     currentWord.Length = 0;
-    currentWord.TabWord[0] = '\0';
+    for (int i = 0; i < NMax; i++) {
+        currentWord.TabWord[i] = '\0';
+    }
 }
-
 
 void STARTWORD()
 {
@@ -69,7 +70,7 @@ void CopyWord()
               currentChar adalah karakter sesudah karakter terakhir yang diakuisisi.
               Jika panjang kata melebihi CAPACITY, maka sisa kata terpotong */
     currentWord.Length = 0;
-    while  (currentChar != BLANK && currentChar != MARK)
+    while (currentChar != BLANK && currentChar != MARK)
     {
         if (currentWord.Length < NMax)
         { // jika lebih akan terpotong
@@ -150,13 +151,21 @@ void ADVLINE() {
     if (currentChar == '\n') {
         ADVFILE();
     }
+    
+    if (currentChar != EOF) {
+        EndWord = false;
+        CopyWordCSV();
+    } else {
+        EndWord = true;
+        EOP = true;
+    }
 }
 
 void CLOSEWORDFILE() {
     CLOSEFILE();
 }
 
-/* ====== FUNGSI UTIL WORD ====== */
+/* utils */
 
 /* Mengecek apakah dua Word sama persis */
 boolean isWordEqual(Word w1, Word w2) {
@@ -177,7 +186,7 @@ void WordToString(Word w, char *str) {
     for (i = 0; i < w.Length; i++) {
         str[i] = w.TabWord[i];
     }
-    str[w.Length] = '\0';   /* akhiri dengan '\0' */
+    str[w.Length] = '\0';
 }
 
 /* Konversi Word yang berisi digit ke integer (tanpa string.h / atoi) */
@@ -217,5 +226,3 @@ Word StringToWord(char *str) {
 
     return w;
 }
-
-

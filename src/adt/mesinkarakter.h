@@ -1,3 +1,6 @@
+/* File: mesinkarakter.h */
+/* Definisi Mesin Karakter */
+
 #ifndef __MESIN_KAR_H_
 #define __MESIN_KAR_H_
 

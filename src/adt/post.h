@@ -1,6 +1,6 @@
 #ifndef POST_H
 #define POST_H
-#include <string.h>
+#include "string.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include "CommentTree.h"
@@ -11,7 +11,7 @@ typedef struct post
     char *title;
     char *author;
     CommentTree root;
-    // SubGroddit *subgroddit;
+    SubGroddit *subgroddit;
     int upVote;
     int downVote;
     char id[5];
