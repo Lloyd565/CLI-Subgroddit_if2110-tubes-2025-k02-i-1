@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "profile.h"
+#include "social.h"
 
 void ShowUserProfile(UserList *users,
                      const char *viewerUsername,
@@ -7,18 +8,19 @@ void ShowUserProfile(UserList *users,
 {
     User *target = FindUserByUsername(users, targetUsername);
     if (target == NULL) {
-        printf("Tidak ada pengguna dengan username %s. Harap periksa masukan Anda!\n",
-               targetUsername);
+        printf("Tidak ada pengguna dengan username %s. Harap periksa masukan Anda!\n", targetUsername);
         return;
     }
 
     int postCount      = 0;  /* TODO: ambil dari modul Post */
     int commentCount   = 0;  /* TODO: ambil dari modul Comment */
-    int followersCount = 0;  /* TODO: dari modul Social/Graph */
-    int followingCount = 0;  /* TODO: dari modul Social/Graph */
+    int followersCount = GetFollowersCount(targetUsername);
+    int followingCount = GetFollowingCount(targetUsername);
 
-    /* TODO: cek dari modul Social apakah viewer mengikuti target */
-    int viewerFollowsTarget = 0;  /* 0 = false, 1 = true */
+    boolean viewerFollowsTarget = false;
+    if (viewerUsername != NULL && targetUsername != NULL){
+        viewerFollowsTarget = IsUserFollowing(viewerUsername, targetUsername);
+    }
 
     printf("USER PROFILE : %s\n", target->username);
     printf("---------------------\n\n");
