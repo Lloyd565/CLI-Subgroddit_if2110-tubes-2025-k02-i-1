@@ -28,11 +28,28 @@ void str_copy(char *dest, const char *src, int maxLen) {
 }
 
 void WordToCString(Word w, char *str, int maxLen) {
-    int len = w.Length;
-    if (len > maxLen - 1) len = maxLen - 1;
-
-    for (int i = 0; i < len; i++) {
+    int copyLen = w.Length;
+    if (copyLen >= maxLen) {
+        copyLen = maxLen - 1;
+    }
+    
+    int i;
+    for (i = 0; i < copyLen; i++) {
         str[i] = w.TabWord[i];
     }
-    str[len] = '\0';
+    
+    str[i] = '\0';
+}
+
+void StrConcat(char *dest, const char *src) {
+    int i = 0;
+    while (dest[i] != '\0') i++;
+    int j = 0;
+    while (src[j] != '\0') {
+        dest[i] = src[j];
+        i++;
+        j++;
+    }
+
+    dest[i] = '\0';
 }

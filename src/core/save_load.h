@@ -1,0 +1,42 @@
+#ifndef __SAVE_LOAD_H
+#define __SAVE_LOAD_H
+
+#include "adt/mesinkata.h"
+#include "adt/post.h"
+#include "adt/ListPost.h"
+#include "adt/ListSubGroddit.h"
+#include "utils/string.h"
+#include "core/user.h"
+#include "core/comment.h"
+
+#define CLOCKS_PER_SEC 1000
+
+void SAVE(UserList *L, ListSubGroddit *LSG, User *currentUser, char *folderName);
+
+void LOAD (UserList *L, ListSubGroddit *LSG, User *currentUser);
+
+void LoadUser(UserList *L, char *folder);
+
+void LoadSubgroddit(ListSubGroddit *LSG, char *folder);
+
+void LoadPost(ListSubGroddit *LSG, char *folder);
+
+void LoadComment(ListSubGroddit *LSG, char *folder);
+
+void SaveUser(UserList L, char *folder);
+
+void SaveSubgroddit (ListSubGroddit *LSG, char *folder);
+
+void SavePost(ListSubGroddit *LSG, char *folder);
+
+void SaveComment(ListSubGroddit *LSG, char *folder);
+
+// Helpers
+int IsFolderNotExists(char *folder);
+
+void DelayMs(int ms);
+
+void PrintWithDots(const char *text, int dotDelayMs);
+
+void SaveCommentRecursive(FILE *f, CommentTree node, char *post_id, int parent_id, int *count);
+#endif
