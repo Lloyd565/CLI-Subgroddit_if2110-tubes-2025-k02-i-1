@@ -47,4 +47,20 @@ boolean SaveSocialData(const char *filename);
 // Memuat data social graph dari file CSV. Return true jika berhasil, false jika tidak.
 boolean LoadSocialData(const char *filename);
 
+
+// Handler untuk command "FOLLOW <username>"
+void HandleFollowCommand(const char *targetUsername);
+
+
+// Handler untuk command "UNFOLLOW <username>"
+void HandleUnfollowCommand(const char *targetUsername);
+
+
+// Handler untuk command "FOLLOWERS <username>"
+void HandleFollowersCommand(const char *targetUsername);
+
+
+// Handler untuk command "FOLLOWING <username>"
+void HandleFollowingCommand(const char *targetUsername);
+
 #endif
