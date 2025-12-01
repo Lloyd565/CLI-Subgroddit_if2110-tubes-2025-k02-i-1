@@ -97,9 +97,3 @@ boolean deleteTree(CommentTree tree){
     free(tree);
     return true;
 }
-//tambahin pointer ke post (maybe not)
-//tambahin pointer ke author (nunggu struct User)
-//tambahin upvote dan downvote using core/vote.h
-//tambahin tanggal pembuatan
-//make your own sprintf, strlen, and strcpy
-//NOTE: Comment IDs are now globally unique across all posts
