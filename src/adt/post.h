@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "CommentTree.h"
+#include "subgroddit.h"
 #include "boolean.h"
 typedef struct post
 {

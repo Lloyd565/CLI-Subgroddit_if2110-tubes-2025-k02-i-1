@@ -49,7 +49,7 @@ void editPost(char newContent[],Post *post){
 }
 void displayPost(Post post){
     printf("═══════════════════════════════════════\n");
-    // printf("[%s] ",post.subgroddit->name)
+    printf("[%s] ",post.subgroddit->name);
     printf("%s\n",post.title);
     printf("oleh: %s\n",post.author);
     printf("═══════════════════════════════════════\n");
