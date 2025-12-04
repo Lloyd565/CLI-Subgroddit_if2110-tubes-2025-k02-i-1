@@ -39,6 +39,8 @@ void handleRegister();
 
 void handleLogin();
 
+void handleLogout();
+
 void handlePost();
 
 void handleViewPost(char *postId);

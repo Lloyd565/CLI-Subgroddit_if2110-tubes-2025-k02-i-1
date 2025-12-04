@@ -110,9 +110,60 @@ void updateCounters(ListSubGroddit *l){
     }
 }
 
-void handleRegister();
+void handleRegister(){
+    char username[MAX_USERNAME_LEN + 1];
+    char password[MAX_PASSWORD_INPUT_LEN + 1];
+    char errorMsg[512];
 
-void handleLogin();
+    printf("Masukkan username: ");
+    STARTWORD();
+    WordToString(currentWord, username);
+
+    printf("Masukkan kata sandi: ");
+    STARTWORD();
+    WordToString(currentWord, password);
+
+    if (RegisterUser(&userList, username, password, errorMsg, sizeof(errorMsg))){
+        printf("Akun dengan username %s berhasil didaftarkan!\n", username, "Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n");
+    } else{
+        printf("%s\n", errorMsg);
+    }
+}
+
+void handleLogin(){
+    if (isLoggedIn){
+        printf("Anda sudah login sebagai %s\n", currentUser->username);
+        return;
+    }
+
+    char username[MAX_USERNAME_LEN + 1];
+    char password[MAX_PASSWORD_INPUT_LEN + 1];
+    char errorMsg[512];
+
+    printf("Masukkan username: ");
+    STARTWORD();
+    WordToString(currentWord, username);
+    printf("Masukkan kata sandi: ");
+    STARTWORD();
+    WordToString(currentWord, password);
+
+    if (LoginUser(&userList, username, password, errorMsg, sizeof(errorMsg))){
+        printf("Login berhasil, selamat datang di Groddit!\n");
+        printf("Ketik HELP untuk melihat daftar perintah.\n");
+    } else{
+        printf("%s\n", errorMsg);
+    }
+}
+
+void handleLogout(){
+    if (!isLoggedIn){
+        printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+        return;
+    }
+
+    LogoutUser();
+    printf("Anda berhasil lgoout. Sampai jumpa di pertemuan berikutnya!\n");
+}
 
 void handlePost();
 
