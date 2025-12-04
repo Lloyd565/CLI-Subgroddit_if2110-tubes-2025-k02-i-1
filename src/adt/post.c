@@ -52,7 +52,7 @@ void displayPost(Post post){
     printf("%s\n",post.content);
     printf("↑ %d   ↓ %d\n\n",post.upVote,post.downVote);
     printf("komentar: \n");
-    showChildren(post.root);
+    ShowAllChildren(post.root,"");
 }
 
 void upVotePost(Post *post) {

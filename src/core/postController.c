@@ -1,23 +1,27 @@
 #include "postController.h"
 #include "user.h"
-extern int PostBiggestID=0;
+int PostBiggestID=0;
 void POST(){
     printf("Masukkan nama Subgroddit: ");
     char namasubgroddit[1000];
     char judul[1000];
     char konten[1000];
     scanf("%s",namasubgroddit); //nanti ganti pake mesin kata
+    SubGroddit *subgroddit=findSubGrodditByName(subgroddits,namasubgroddit);
+    if(subgroddit==NULL){
+        printf("subgroddit ini tidak ada");
+        return;
+    }
     printf("Masukkan judul post: ");
     scanf("%s",judul); //nanti ganti pake mesin kata
     printf("Masukkan konten post: ");
     scanf("%s",konten); //nanti ganti pake mesin kata
-    SubGroddit *subgroddit=findSubGrodditByName(&subgroddits,namasubgroddit);
     char ini[100];
     sprintf(ini,"P%03d",PostBiggestID); //todo: ganti dengan string.h buatan richard
     Post *post=createPost(konten,ini,judul,currentUser->id);
     insertPost(&subgroddit->posts,post);
     PostBiggestID++;
-    post->subgroddit=&subgroddit;
+    post->subgroddit=subgroddit;
     printf("Post berhasil dibuat dengan ID: %s di Subgroddit %s\n",ini,namasubgroddit);
 }
 void VIEW_POST(char postID[]){
@@ -29,7 +33,7 @@ void VIEW_POST(char postID[]){
     }
 }
 void DELETE_POST(char postID[]){
-    SubGrodditNode *currentNode = subgroddits.head;    
+    SubGrodditNode *currentNode = subgroddits->head;    
     while (currentNode != NULL) {
         if (currentNode->sub != NULL) {
             Post *foundPost = findPostByID(&(currentNode->sub->posts), postID);
@@ -57,7 +61,7 @@ void DELETE_POST(char postID[]){
 
 //helper
 Post *findPostByIdGlobal(char postID[]){
-    SubGrodditNode *currentNode = subgroddits.head;    
+    SubGrodditNode *currentNode = subgroddits->head;    
     while (currentNode != NULL) {
         if (currentNode->sub != NULL) {
             Post *foundPost = findPostByID(&(currentNode->sub->posts), postID);

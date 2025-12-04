@@ -1,13 +1,13 @@
 #ifndef __SAVE_LOAD_H
 #define __SAVE_LOAD_H
 
-#include "adt/mesinkata.h"
-#include "adt/post.h"
-#include "adt/ListPost.h"
-#include "adt/ListSubGroddit.h"
-#include "utils/string.h"
-#include "core/user.h"
-#include "core/comment.h"
+#include "../adt/mesinkata.h"
+#include "../adt/post.h"
+#include "../adt/ListPost.h"
+#include "../adt/ListSubGroddit.h"
+#include "../utils/string.h"
+#include "user.h"
+#include "commentController.h"
 
 #define CLOCKS_PER_SEC 1000
 

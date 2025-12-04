@@ -1,379 +1,405 @@
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include "main.h"
 
 int main() {
-    UserList userList;
-    ListSubGroddit *listSubGroddit;
+    // Initialize system
+    initializeSystem();
     
-    printf("=== testing load===\n\n");
+    // Show welcome message
+    showWelcomeMessage();
     
-    // 1. Load User
-    printf(">>> Loading Users...\n");
-    CreateEmptyUserList(&userList);
-    LoadUser(&userList, "config");
-    PrintListUsers(userList);
-    printf("\n");
+    // Main command loop
+    char input[1000];
+    char command[100];
+    char args[900];
     
-    // 2. Load Subgroddit
-    printf(">>> Loading Subgroddits...\n");
-    listSubGroddit = createListSubGroddit();
-    LoadSubgroddit(listSubGroddit, "config");
-    PrintSubGroddits(listSubGroddit);
-    printf("\n");
-    
-    // 3. Load Post
-    printf(">>> Loading Posts...\n");
-    LoadPost(listSubGroddit, "config");
-    printf("Posts loaded successfully!\n\n");
-    
-    // 4. Load Comment
-    printf(">>> Loading Comments...\n");
-    LoadComment(listSubGroddit, "config");
-    printf("Comments loaded successfully!\n\n");
-    
-    printf("subgroddit debug\n\n");
-    
-    SubGrodditNode *currSub = listSubGroddit->head;
-    while (currSub != NULL) {
-        printf("┌─────────────────────────────────────────┐\n");
-        printf("│ Subgroddit: %s (ID: %s)\n", 
-               currSub->sub->name, currSub->sub->id);
-        printf("└─────────────────────────────────────────┘\n");
+    while (1) {
+        printf("\n> ");
+        readInputLine(input, sizeof(input));
         
-        PrintPostsInSubGroddit(currSub->sub);
-        printf("\n");
+        // Parse command and arguments
+        parseCommandLine(input, command, args);
         
-        currSub = currSub->next;
-    }
-    
-    printf("=== tes post dan commentnya ===\n");
-    SubGroddit *testSub = findSubGrodditByName(listSubGroddit, "r/algorithms");
-    if (testSub != NULL) {
-        Post *testPost = findPostInSubGroddit(testSub, "P001");
-        if (testPost != NULL) {
-            printf("\n");
-            displayPost(*testPost);
-            printf("\nComment Tree:\n");
-            PrintComments(testPost->root, "");
-        } else {
-            printf("Post P001 tidak ditemukan\n");
+        // Process commands
+        if (str_equal(command, "QUIT")) {
+            printf("Anda telah keluar dari program Groddit.\n");
+            break;
         }
-    } else {
-        printf("Subgroddit r/algorithms tidak ditemukan\n");
+        else if (str_equal(command, "REGISTER")) {
+            if (isLoggedIn) {
+                printf("Anda tidak dapat melakukan registrasi karena telah login sebagai %s\n", currentUser->username);
+            } else {
+                char username[MAX_USERNAME_LEN + 1];
+                char password[MAX_PASSWORD_INPUT_LEN + 1];
+                char errorMsg[500];
+                
+                printf("Masukkan username: ");
+                readInputLine(username, sizeof(username));
+                
+                printf("Masukkan kata sandi: ");
+                readInputLine(password, sizeof(password));
+                
+                if (RegisterUser(&userList, username, password, errorMsg, sizeof(errorMsg))) {
+                    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", username);
+                } else {
+                    printf("%s\n", errorMsg);
+                }
+            }
+        }
+        else if (str_equal(command, "LOGIN")) {
+            if (isLoggedIn) {
+                printf("Anda sudah login sebagai %s\n", currentUser->username);
+            } else {
+                char username[MAX_USERNAME_LEN + 1];
+                char password[MAX_PASSWORD_INPUT_LEN + 1];
+                char errorMsg[500];
+                
+                printf("Masukkan username: ");
+                readInputLine(username, sizeof(username));
+                
+                printf("Masukkan kata sandi: ");
+                readInputLine(password, sizeof(password));
+                
+                if (LoginUser(&userList, username, password, errorMsg, sizeof(errorMsg))) {
+                    printf("Login berhasil, selamat datang di Groddit!\n");
+                    showMainMenu();
+                } else {
+                    printf("%s\n", errorMsg);
+                }
+            }
+        }
+        else if (str_equal(command, "LOGOUT")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                LogoutUser();
+                printf("Anda berhasil logout. Sampai jumpa di pertemuan berikutnya!\n");
+            }
+        }
+        else if (str_equal(command, "PROFILE")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                HandleProfileCommand(args[0] ? args : currentUser->username);
+            }
+        }
+        else if (str_equal(command, "POST")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                POST();
+            }
+        }
+        else if (str_equal(command, "VIEW_POST")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else if (args[0] == '\0') {
+                printf("Gunakan: VIEW_POST <post_id>\n");
+            } else {
+                VIEW_POST(args);
+            }
+        }
+        else if (str_equal(command, "DELETE_POST")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else if (args[0] == '\0') {
+                printf("Gunakan: DELETE_POST <post_id>\n");
+            } else {
+                DELETE_POST(args);
+            }
+        }
+        else if (str_equal(command, "CREATE_SUBGRODDIT")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else if (args[0] == '\0') {
+                printf("Gunakan: CREATE_SUBGRODDIT <name>\n");
+            } else {
+                CREATE_SUBGRODDIT(args);
+            }
+        }
+        else if (str_equal(command, "VIEW_SUBGRODDIT")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                char name[100], mode[10], order[10];
+                int parsed = sscanf(args, "%s %s %s", name, mode, order);
+                
+                if (parsed < 3) {
+                    printf("Gunakan: VIEW_SUBGRODDIT <name> <mode> <order>\n");
+                    printf("Mode: HOT atau NEW\n");
+                    printf("Order: INCR atau DECR\n");
+                } else {
+                    VIEW_SUBGRODDIT(name, mode, order);
+                }
+            }
+        }
+        else if (str_equal(command, "COMMENT")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                char postId[10];
+                int commentId;
+                int parsed = sscanf(args, "%s %d", postId, &commentId);
+                
+                if (parsed < 2) {
+                    printf("Gunakan: COMMENT <post_id> <comment_id>\n");
+                    printf("Gunakan -1 untuk komentar baru pada post\n");
+                } else {
+                    COMMENT(postId, commentId);
+                }
+            }
+        }
+        else if (str_equal(command, "DELETE_COMMENT")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                char postId[10];
+                int commentId;
+                int parsed = sscanf(args, "%s %d", postId, &commentId);
+                
+                if (parsed < 2) {
+                    printf("Gunakan: DELETE_COMMENT <post_id> <comment_id>\n");
+                } else {
+                    DELETE_COMMENT(postId, commentId);
+                }
+            }
+        }
+        else if (str_equal(command, "UPVOTE_POST")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else if (args[0] == '\0') {
+                printf("Gunakan: UPVOTE_POST <post_id>\n");
+            } else {
+                UPVOTE_POST(args);
+            }
+        }
+        else if (str_equal(command, "DOWNVOTE_POST")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else if (args[0] == '\0') {
+                printf("Gunakan: DOWNVOTE_POST <post_id>\n");
+            } else {
+                DOWNVOTE_POST(args);
+            }
+        }
+        else if (str_equal(command, "UNDO_VOTE_POST")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else if (args[0] == '\0') {
+                printf("Gunakan: UNDO_VOTE_POST <post_id>\n");
+            } else {
+                UNDO_VOTE_POST(args);
+            }
+        }
+        else if (str_equal(command, "UPVOTE_COMMENT")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                char postId[10];
+                int commentId;
+                int parsed = sscanf(args, "%s %d", postId, &commentId);
+                
+                if (parsed < 2) {
+                    printf("Gunakan: UPVOTE_COMMENT <post_id> <comment_id>\n");
+                } else {
+                    UPVOTE_COMMENT(postId, commentId);
+                }
+            }
+        }
+        else if (str_equal(command, "DOWNVOTE_COMMENT")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                char postId[10];
+                int commentId;
+                int parsed = sscanf(args, "%s %d", postId, &commentId);
+                
+                if (parsed < 2) {
+                    printf("Gunakan: DOWNVOTE_COMMENT <post_id> <comment_id>\n");
+                } else {
+                    DOWNVOTE_COMMENT(postId, commentId);
+                }
+            }
+        }
+        else if (str_equal(command, "UNDO_VOTE_COMMENT")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                char postId[10];
+                int commentId;
+                int parsed = sscanf(args, "%s %d", postId, &commentId);
+                
+                if (parsed < 2) {
+                    printf("Gunakan: UNDO_VOTE_COMMENT <post_id> <comment_id>\n");
+                } else {
+                    UNDO_VOTE_COMMENT(postId, commentId);
+                }
+            }
+        }
+        else if (str_equal(command, "FOLLOW")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else if (args[0] == '\0') {
+                printf("Gunakan: FOLLOW <username>\n");
+            } else {
+                char errorMsg[500];
+                if (FollowUser(currentUser->username, args, errorMsg, sizeof(errorMsg))) {
+                    printf("Anda berhasil mengikuti %s.\n", args);
+                } else {
+                    printf("%s\n", errorMsg);
+                }
+            }
+        }
+        else if (str_equal(command, "UNFOLLOW")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else if (args[0] == '\0') {
+                printf("Gunakan: UNFOLLOW <username>\n");
+            } else {
+                char errorMsg[500];
+                if (UnfollowUser(currentUser->username, args, errorMsg, sizeof(errorMsg))) {
+                    printf("Anda berhasil berhenti mengikuti %s.\n", args);
+                } else {
+                    printf("%s\n", errorMsg);
+                }
+            }
+        }
+        else if (str_equal(command, "FOLLOWERS")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                char username[MAX_USERNAME_LEN + 1];
+                if (args[0] == '\0') {
+                    str_copy(username, currentUser->username, sizeof(username));
+                } else {
+                    str_copy(username, args, sizeof(username));
+                }
+                ShowFollowers(username);
+            }
+        }
+        else if (str_equal(command, "FOLLOWING")) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                char username[MAX_USERNAME_LEN + 1];
+                if (args[0] == '\0') {
+                    str_copy(username, currentUser->username, sizeof(username));
+                } else {
+                    str_copy(username, args, sizeof(username));
+                }
+                ShowFollowing(username);
+            }
+        }
+        else if (command[0] == '\0') {
+            // Empty command, continue
+            continue;
+        }
+        else {
+            printf("Perintah '%s' tidak dikenal. Silakan coba lagi.\n", command);
+        }
     }
     
-    destroyListSubGroddit(listSubGroddit);
-   
     return 0;
 }
 
-// helper
-void PrintListUsers(UserList L) {
-    printf("╔════════════════════════════════════════════════════════════╗\n");
-    printf("║                      USER LIST                             ║\n");
-    printf("╠════════════════════════════════════════════════════════════╣\n");
+void initializeSystem() {
+    // Initialize user list
+    CreateEmptyUserList(&userList);
     
-    UserAddress p = L.first;
-    int count = 1;
+    // Initialize login state
+    isLoggedIn = 0;
+    currentUser = NULL;
     
-    while (p != NULL) {
-        printf("║ %d. %-8s | %-20s | Karma: %-5d        ║\n",
-               count,
-               p->info.id,
-               p->info.username,
-               p->info.karma);
-        p = p->next;
-        count++;
-    }
+    // Initialize password hashing (default disabled)
+    DisablePasswordHashing();
     
-    printf("╚════════════════════════════════════════════════════════════╝\n");
-    printf("Total users: %d\n", count - 1);
+    // Initialize social graph (assuming max 1000 users)
+    InitSocialGraph(1000);
+    
+    // Initialize subgroddit list
+    subgroddits = createListSubGroddit();
+    
+    // Initialize vote list
+    initVoteList();
+    
+    // Initialize global comment ID counter
+    initGlobalCommentId();
+    
+    // Initialize global ID counters
+    PostBiggestID = 0;
+    SubGrodditBiggestID = 0;
+}
+void showWelcomeMessage() {
+    printf("=================================\n");
+    printf("    Selamat datang di Groddit!   \n");
+    printf("=================================\n");
+    printf("Silakan gunakan perintah berikut:\n");
+    printf("- REGISTER: Daftar akun baru\n");
+    printf("- LOGIN: Masuk ke akun\n");
+    printf("- QUIT: Keluar dari program\n");
+    printf("=================================\n");
 }
 
-void PrintSubGroddits(ListSubGroddit *LSG) {
-    SubGrodditNode *curr = LSG->head;
-    int count = 1;
+
+//this is placeholder, nanti ganti pake mesin kata
+void parseCommandLine(char *input, char *command, char *args) {
+    // Initialize
+    command[0] = '\0';
+    args[0] = '\0';
     
-    while (curr != NULL) {
-        printf("%d. %s (ID: %s)\n",
-               count,
-               curr->sub->name,
-               curr->sub->id);
-        curr = curr->next;
-        count++;
+    // Skip leading whitespace
+    while (*input == ' ' || *input == '\t') {
+        input++;
     }
     
-    printf("Total subgroddits: %d\n", count - 1);
-}
-
-
-
-void PrintPostsInSubGroddit(SubGroddit *sub) {
-    PostNode *curr = sub->posts.head;
-    int count = 1;
+    // Extract command
+    int i = 0;
+    while (*input && *input != ' ' && *input != '\t' && *input != '\n') {
+        command[i++] = *input++;
+    }
+    command[i] = '\0';
     
-    if (curr == NULL) {
-        printf("  (No posts)\n");
-        return;
+    // Skip whitespace between command and args
+    while (*input == ' ' || *input == '\t') {
+        input++;
     }
     
-    while (curr != NULL) {
-        printf("  %d. [%s] %s\n", 
-               count,
-               curr->post->id,
-               curr->post->title);
-        printf("     oleh: %s | ↑%d ↓%d\n",
-               curr->post->author,
-               curr->post->upVote,
-               curr->post->downVote);
-        printf("     Content: %.60s%s\n",
-               curr->post->content,
-               strlen(curr->post->content) > 60 ? "..." : "");
-        printf("\n");
-        
-        curr = curr->next;
-        count++;
+    // Extract arguments
+    i = 0;
+    while (*input && *input != '\n' && i < 899) {
+        args[i++] = *input++;
+    }
+    args[i] = '\0';
+    
+    // Remove trailing newline from args if present
+    if (i > 0 && args[i-1] == '\n') {
+        args[i-1] = '\0';
     }
 }
 
-void PrintComments(CommentTree root, char *indent) {
-    if (root == NULL) return;
-    
-    for (int i = 0; i < root->numChildren; i++) {
-        CommentTree child = root->children[i];
-        
-        printf("%s", indent);
-        if (i == root->numChildren - 1) {
-            printf("└── ");
-        } else {
-            printf("├── ");
+void readInputLine(char *buffer, int maxLen) {
+    if (fgets(buffer, maxLen, stdin) != NULL) {
+        // Remove trailing newline
+        int len = strlen(buffer);
+        if (len > 0 && buffer[len-1] == '\n') {
+            buffer[len-1] = '\0';
         }
-        
-        printf("[%d] %s\n", child->id, child->content);
-        
-        // Recursively print children
-        char newIndent[256];
-        snprintf(newIndent, sizeof(newIndent), "%s%s", 
-                 indent, 
-                 (i == root->numChildren - 1) ? "    " : "│   ");
-        
-        PrintComments(child, newIndent);
     }
 }
-// #include <stdio.h>
-// #include "adt/boolean.h"
-// #include "core/user.h"
-// #include "core/profile.h"
-// #include "utils/string.h"  
-// #include "adt/mesinkata.h"
-// #include "core/save_load.h"
 
-
-// void handleRegister() {
-//     if (isLoggedIn) {
-//         printf("Anda tidak dapat melakukan registrasi karena telah login sebagai %s\n",
-//                currentUser->username);
-//         return;
-//     }
-
-//     char uname[256];
-//     char pass[64];
-//     char err[128];
-
-//     printf("Masukkan username (akhiri dengan ';'):\n");
-//     STARTWORD();                        
-//     if (EndWord) {
-//         printf("Username tidak boleh kosong.\n");
-//         return;
-//     }
-//     WordToCString(currentWord, uname, 256);
-
-//     if (!IsUsernameAvailable(&userList, uname)) {
-//         printf("Maaf, username %s sudah terdaftar :(. Harap pilih username yang lain.\n",
-//                uname);
-//         return;     
-//     }
-
-//     printf("Masukkan kata sandi (akhiri dengan ';'):\n");
-//     STARTWORD();                         
-//     if (EndWord) {
-//         printf("Password tidak boleh kosong.\n");
-//         return;
-//     }
-//     WordToCString(currentWord, pass, 64);
-
-//     if (RegisterUser(&userList, uname, pass, err, 128)) {
-//         printf("Akun dengan username %s berhasil didaftarkan!\n", uname);
-//         printf("Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n");
-//     } else {
-//         printf("Registrasi gagal: %s\n", err);
-//     }
-// }
-
-
-// void handleLogin() {
-//     if (isLoggedIn) {
-//         printf("Anda sudah login sebagai %s\n", currentUser->username);
-//         return;
-//     }
-
-//     char uname[256];
-//     char pass[64];
-//     char err[128];
-
-//     printf("Masukkan username (akhiri dengan ';'):\n");
-//     STARTWORD();
-//     if (EndWord) {
-//         printf("Username tidak boleh kosong.\n");
-//         return;
-//     }
-//     WordToCString(currentWord, uname, 256);
-
-//     printf("Masukkan kata sandi (akhiri dengan ';'):\n");
-//     STARTWORD();
-//     if (EndWord) {
-//         printf("Password tidak boleh kosong.\n");
-//         return;
-//     }
-//     WordToCString(currentWord, pass, 64);
-
-//     if (LoginUser(&userList, uname, pass, err, 128)) {
-//         printf("Login berhasil, selamat datang di Groddit!\n");
-//     } else {
-//         printf("%s\n", err);
-//     }
-// }
-
-// void handleLogout() {
-//     if (!isLoggedIn) {
-//         printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-//         return;
-//     }
-
-//     LogoutUser();
-//     printf("Anda berhasil logout. Sampai jumpa di pertemuan berikutnya!\n");
-// }
-
-// void handleProfile() {
-//     if (!isLoggedIn) {
-//         printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-//         return;
-//     }
-
-//     char targetUname[256];
-
-//     printf("Masukkan username yang ingin dilihat profilnya (akhiri dengan ';'):\n");
-//     STARTWORD();
-//     if (EndWord || currentWord.Length == 0) {
-//         printf("Username tidak boleh kosong.\n");
-//         return;
-//     }
-
-//     WordToCString(currentWord, targetUname, 256);
-
-//     /* viewer = user yang sedang login */
-//     ShowUserProfile(&userList, currentUser->username, targetUname);
-// }
-
-// int main() {
-//     UserList userList;
-//     EnablePasswordHashing();
-
-
-//     printf("Perintah yang tersedia:\n");
-//     printf("  REGISTER;\n");
-//     printf("  LOGIN;\n");
-//     printf("  LOGOUT;\n");
-//     printf("  PROFILE;\n"); 
-//     printf("  QUIT;\n\n");
-
-//     while (1) {
-//         printf(">> ");
-//         STARTWORD();
-
-//         if (EndWord || currentWord.Length == 0) {
-//             continue;
-//         }
-
-//         if (isWordEqual(currentWord, StringToWord("REGISTER"))) {
-//             handleRegister();
-//         } else if (isWordEqual(currentWord, StringToWord("LOGIN"))) {
-//             handleLogin();
-//         } else if (isWordEqual(currentWord, StringToWord("LOGOUT"))) {
-//             handleLogout();
-//         } else if (isWordEqual(currentWord, StringToWord("PROFILE"))) {
-//             handleProfile();
-//         } else if (isWordEqual(currentWord, StringToWord("QUIT"))) {
-//             printf("Anda telah keluar dari program Groddit.\n");
-//             break;
-//         } else {
-//             if (!isLoggedIn) {
-//                 printf("Anda harus login terlebih dahulu untuk menggunakan perintah ini.\n");
-//             } else {
-//                 printf("Perintah belum diimplementasikan atau tidak dikenali.\n");
-//             }
-//         }
-//     }
-
-//     return 0;
-// }
-
-// // POST
-
-// // int main() {
-// // //contoh penggunaan:    
-// //     CommentTree post_root = CreateRoot(); //untuk membuat root
-// //     //contoh kalo ngepost ke root alias comment langsung ke post
-// //     postComment(post_root, -1, "First comment on this post!");
-// //     postComment(post_root, -1, "Second comment here.");
-// //     postComment(post_root, -1, "This is getting interesting...");
-// //     printf("\n");
-// //     //contoh kalo ngelihat isi komentar dari post
-// //     ShowComment(post_root, -1);
-// //     printf("\n");
-    
-// //     //contoh kalo mau reply ke komentar dengan id tertentu
-// //     postComment(post_root, 0, "Reply to first comment");
-// //     postComment(post_root, 0, "Another reply to first comment");
-// //     postComment(post_root, 1, "Reply to second comment");
-// //     postComment(post_root, 4, "Reply to a reply!");
-// //     printf("\n");
-    
-// //     //contoh melihat reply dari komentar dengan id tertentu
-// //     ShowComment(post_root, 1);
-// //     printf("\n");
-// //     ShowComment(post_root, 2);
-
-// //     printf("\n");
-    
-// //     return 0;
-// // }
-
-// // COMMENT
-
-// // int main() {
-// // //contoh penggunaan:    
-// //     CommentTree post_root = CreateRoot(); //untuk membuat root
-// //     //contoh kalo ngepost ke root alias comment langsung ke post
-// //     postComment(post_root, -1, "First comment on this post!");
-// //     postComment(post_root, -1, "Second comment here.");
-// //     postComment(post_root, -1, "This is getting interesting...");
-// //     printf("\n");
-// //     //contoh kalo ngelihat isi komentar dari post
-// //     ShowComment(post_root, -1);
-// //     printf("\n");
-    
-// //     //contoh kalo mau reply ke komentar dengan id tertentu
-// //     postComment(post_root, 0, "Reply to first comment");
-// //     postComment(post_root, 0, "Another reply to first comment");
-// //     postComment(post_root, 1, "Reply to second comment");
-// //     postComment(post_root, 4, "Reply to a reply!");
-// //     printf("\n");
-    
-// //     //contoh melihat reply dari komentar dengan id tertentu
-// //     ShowAllChildren(post_root, "");
-
-// //     printf("\n");
-    
-// //     return 0;
-// // }
+void showMainMenu() {
+    printf("\n=== TAMPILAN UTAMA ===\n");
+    printf("Selamat datang, %s!\n", currentUser->username);
+    printf("\nPerintah yang tersedia:\n");
+    printf("Profile: PROFILE [username]\n");
+    printf("Post: POST, VIEW_POST <id>, DELETE_POST <id>\n");
+    printf("Subgroddit: CREATE_SUBGRODDIT <name>, VIEW_SUBGRODDIT <name> <mode> <order>\n");
+    printf("Komentar: COMMENT <post_id> <comment_id>, DELETE_COMMENT <post_id> <comment_id>\n");
+    printf("Vote: UPVOTE_POST <id>, DOWNVOTE_POST <id>, UNDO_VOTE_POST <id>\n");
+    printf("      UPVOTE_COMMENT <post_id> <comment_id>, DOWNVOTE_COMMENT <post_id> <comment_id>, UNDO_VOTE_COMMENT <post_id> <comment_id>\n");
+    printf("Sosial: FOLLOW <username>, UNFOLLOW <username>, FOLLOWERS <username>, FOLLOWING <username>\n");
+    printf("Sistem: SAVE, LOAD, LOGOUT, QUIT\n");
+    printf("=====================\n");
+}

@@ -45,7 +45,7 @@ void UNDO_VOTE_POST(char target[]){
     Post *post=findPostByIdGlobal(target);
     int retcode=unvote(currentUser->id,atoi(target+1),POST_TYPE);
     if(retcode==0){
-        printf("Anda belum memberikan vote untuk post ini.",target);
+        printf("Anda belum memberikan vote untuk post ini.");
         return;
     } 
     if(retcode==1){
@@ -69,7 +69,7 @@ void UPVOTE_COMMENT(char PostID[],int target){
     }
     int retcode=unvote(currentUser->id,target,COMMENT_TYPE);
     if(retcode==0){
-        printf("Anda sudah memberikan upvote pada post [%s].",target);
+        printf("Anda sudah memberikan upvote pada post ini.");
         return;
     }
     comment->upVote++;
@@ -88,7 +88,7 @@ void DOWNVOTE_COMMENT(char PostID[],int target){
     }
     int retcode=downvote(currentUser->id,target,COMMENT_TYPE);
     if(retcode==0){
-        printf("Anda sudah memberikan upvote pada post [%s].",target);
+        printf("Anda sudah memberikan upvote pada post .");
         return;
     } 
     comment->downVote++;
@@ -133,11 +133,11 @@ boolean unvote(char *userId, int targetId, int targetType) {
     return (result != 0); // Return true if a vote was actually removed
 }
 
-boolean isVoted(char *userId, int targetId, int targetType) {
-    if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
-    int vote = getUserVote(userId, targetId, targetType);
-    return (vote != -1);
-}
+// boolean isVoted(char *userId, int targetId, int targetType) {
+//     if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
+//     int vote = getUserVote(userId, targetId, targetType);
+//     return (vote != -1);
+// }
 
 void getVoteCounts(int targetId, int targetType, int *upvotes, int *downvotes) {
     if (upvotes == NULL || downvotes == NULL) return;
