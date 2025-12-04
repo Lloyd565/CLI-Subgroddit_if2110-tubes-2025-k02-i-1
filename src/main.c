@@ -398,6 +398,32 @@ int main()
             char username[256];
             WordToString(currentWord, username);
             HandleProfileCommand(username);
+        } else if(str_equal(command, "POST")){
+            handlePost();
+        } else if(str_equal(command, "VIEW_POST")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            handleViewPost(postId);
+        } else if(str_equal(command, "DELETE_POST")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            handleDeletePost(postId);
+        } else if(str_equal(command, "CREATE_SUBGRODDIT")){
+            ADVWORD();
+            char name[256];
+            WordToString(currentWord, name);
+            handleCreateSubgroddit(name);
+        } else if(str_equal(command, "VIEW_SUBGRODDIT")){
+            ADVWORD();
+            char name[256], mode[10], order[10];
+            WordToString(currentWord, name);
+            ADVWORD();
+            WordToString(currentWord, mode);
+            ADVWORD();
+            WordToString(currentWord, order);
+            handleViewSubgroddit(name, mode, order);
         }
     }
 }
