@@ -1,6 +1,7 @@
 
 #include "CommentTree.h"
 #include "../core/user.h"
+#include "../utils/string.h"
 int globalCommentIdCounter = 1;
 
 void initGlobalCommentId() {
@@ -79,6 +80,15 @@ CommentTree searchbyid(CommentTree root, int id) {
         if (found != NULL) return found;
     }
     return NULL;
+}
+int countUserCommentInsideRoot(CommentTree root, char authorId[]) {
+    int x=0;
+    if (root == NULL) return 0;
+    if (str_equal(root->author_id,authorId) && root->id!=-1) x++;
+    for (int i = 0; i < root->numChildren; i++) {
+        x+= countUserCommentInsideRoot(root->children[i], authorId);
+    }
+    return x;
 }
 boolean delete1Children(CommentTree parent,CommentTree child){
     if(parent->numChildren==0) return false;

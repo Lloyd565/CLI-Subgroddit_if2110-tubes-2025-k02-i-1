@@ -35,3 +35,19 @@ void deleteComment(CommentTree root,int targetId,char userid[]){
     if (!deleteTree(target)) {printf("Error happen while deleting reply/comment\n"); return;}
     printf("comment with id %d successfully deleted\n",targetId);
 }
+int CountUserComment(char userId[]){
+    SubGrodditNode *currentNode = subgroddits->head;  
+    int x=0;  
+    while (currentNode != NULL) {
+        if (currentNode->sub != NULL) {
+            PostNode *p=currentNode->sub->posts.head;
+            while (p!=NULL)
+            {
+                x+=countUserCommentInsideRoot(p->post->root,userId);
+                p=p->next;
+            }
+        }
+        currentNode = currentNode->next; 
+    }
+    return x;
+}

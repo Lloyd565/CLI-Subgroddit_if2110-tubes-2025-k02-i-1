@@ -73,3 +73,43 @@ Post *findPostByIdGlobal(char postID[]){
     }
     return NULL;
 }
+
+ListPost findPostsByIdUserId(char UserID[]){
+    ListPost lp;
+    createListPost(&lp);
+    SubGrodditNode *currentNode = subgroddits->head;    
+    while (currentNode != NULL) {
+        if (currentNode->sub != NULL) {
+            PostNode *p=currentNode->sub->posts.head;
+            while (p!=NULL)
+            {
+                if(str_equal(p->post->author_id,UserID)){
+                    insertPost(&lp,p->post);
+                }
+                p=p->next;
+            }
+        }
+        currentNode = currentNode->next; 
+    }
+    return lp;
+}
+int CountUserPost(char userId[]){
+    SubGrodditNode *currentNode = subgroddits->head;  
+    int x=0;  
+    while (currentNode != NULL) {
+        if (currentNode->sub != NULL) {
+            PostNode *p=currentNode->sub->posts.head;
+            while (p!=NULL)
+            {
+                if(str_equal(p->post->author_id,userId)){
+                    x++;
+                }
+                p=p->next;
+            }
+            
+            
+        }
+        currentNode = currentNode->next; 
+    }
+    return x;
+}

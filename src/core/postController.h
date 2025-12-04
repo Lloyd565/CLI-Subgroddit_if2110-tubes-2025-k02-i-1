@@ -15,5 +15,6 @@ void DELETE_POST(char postID[]);
 
 //helper
 Post *findPostByIdGlobal(char postID[]);
-
+int CountUserPost(char userId[]);
+ListPost findPostsByIdUserId(char UserID[]);
 #endif

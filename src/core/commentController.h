@@ -54,4 +54,5 @@ boolean downvoteComment(Post *post, int commentId, char *userId);
 boolean unvoteComment(Post *post, int commentId, char *userId);
 //to check
 boolean hasUserVotedComment(int commentId, char *userId);
+int CountUserComment(char userId[]);
 #endif

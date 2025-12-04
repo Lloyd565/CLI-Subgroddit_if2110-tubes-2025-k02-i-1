@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include "profile.h"
 #include "social.h"
-
+#include "postController.h"
+#include "commentController.h"
 void ShowUserProfile(UserList *users,
                      const char *viewerUsername,
                      const char *targetUsername)
@@ -12,8 +13,8 @@ void ShowUserProfile(UserList *users,
         return;
     }
 
-    int postCount      = 0;  /* TODO: ambil dari modul Post */
-    int commentCount   = 0;  /* TODO: ambil dari modul Comment */
+    int postCount      = CountUserPost(target->id);  
+    int commentCount   = CountUserComment(target->id);  
     int followersCount = GetFollowersCount(targetUsername);
     int followingCount = GetFollowingCount(targetUsername);
 
@@ -36,9 +37,16 @@ void ShowUserProfile(UserList *users,
     if (viewerFollowsTarget) {
         printf("Anda mengikuti pengguna ini.\n\n");
     }
-
+    ListPost lp=findPostsByIdUserId(target->id);
+    sortListPostByNew(&lp,false);
+    PostNode *p=lp.head;
+    int i=0;
     printf("Post Terbaru:\n");
-    printf("(Belum ada implementasi modul Post – TODO)\n");
+    while(p!=NULL && i<3){
+        Post *post=p->post;
+        printf("%d. [%s] %s (↑%d) posted: %s\n",i+1,post->subgroddit->name,post->title,post->upVote,post->created_at);
+        p=p->next;
+    }
     printf("---------------------\n");
 }
 
