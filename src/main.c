@@ -547,6 +547,101 @@ int main()
             ADVWORD();
             WordToString(currentWord, order);
             handleViewSubgroddit(name, mode, order);
+        } else if(str_equal(command, "COMMENT")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            ADVWORD();
+            int commentId = WordToInt(currentWord);
+            handleComment(postId, commentId);
+        } else if(str_equal(command,"DELETE_COMMENT")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            ADVWORD();
+            int commentId = WordToInt(currentWord);
+            handleDeleteComment(postId, commentId);
+        } else if(str_equal(command, "UPVOTE_POST")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            handleUpvotePost(postId);
+        } else if(str_equal(command, "DOWNVOTE_POST")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            handleDownvotePost(postId);
+        } else if(str_equal(command, "UNDO_VOTE_POST")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            handleUndoVotePost(postId);
+        } else if(str_equal(command, "UPVOTE_COMMENT")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            ADVWORD();
+            int commentId = WordToInt(currentWord);
+            
+            Post *post = NULL;
+            SubGrodditNode *curr = listSubGroddit->head;
+            while (curr != NULL && post == NULL) {
+                post = findPostInSubGroddit(curr->sub, postId);
+                curr = curr->next;
+            }
+            
+            if (post != NULL) {
+                if (upvoteComment(post, commentId, currentUser->id)) {
+                    printf("Anda berhasil memberikan upvote pada komentar #%d di post [%s].\n", 
+                           commentId, postId);
+                }
+            } else {
+                printf("Post dengan ID %s tidak ditemukan!\n", postId);
+            }
+        } else if(str_equal(command, "DOWNVOTE_COMMENT")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            ADVWORD();
+            int commentId = WordToInt(currentWord);
+            
+            Post *post = NULL;
+            SubGrodditNode *curr = listSubGroddit->head;
+            while (curr != NULL && post == NULL) {
+                post = findPostInSubGroddit(curr->sub, postId);
+                curr = curr->next;
+            }
+            
+            if (post != NULL) {
+                if (downvoteComment(post, commentId, currentUser->id)) {
+                    printf("Anda berhasil memberikan downvote pada komentar #%d di post [%s].\n", 
+                           commentId, postId);
+                }
+            } else {
+                printf("Post dengan ID %s tidak ditemukan!\n", postId);
+            }
+        } else if(str_equal(command, "UNDO_VOTE_COMMENT")){
+            ADVWORD();
+            char postId[10];
+            WordToString(currentWord, postId);
+            ADVWORD();
+            int commentId = WordToInt(currentWord);
+            
+            Post *post = NULL;
+            SubGrodditNode *curr = listSubGroddit->head;
+            while (curr != NULL && post == NULL) {
+                post = findPostInSubGroddit(curr->sub, postId);
+                curr = curr->next;
+            }
+            
+            if (post != NULL) {
+                if (unvoteComment(post, commentId, currentUser->id)) {
+                    printf("Vote Anda pada komentar #%d di post [%s] berhasil dibatalkan.\n", 
+                           commentId, postId);
+                }
+            } else {
+                printf("Post dengan ID %s tidak ditemukan!\n", postId);
+            }
         }
     }
 }
