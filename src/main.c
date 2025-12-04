@@ -265,9 +265,75 @@ void handleDeletePost(char *postId){
     }
 }
 
-void handleCreateSubgroddit(char *name);
+void handleCreateSubgroddit(char *name){
+    if(!isLoggedIn){
+        printf("Anda harus login terlebih dahulu untuk membuat subgroddit baru!\n");
+        return;
+    }
+    if(findSubGrodditByName(listSubGroddit, name) != NULL){
+        printf("Subgroddit %s sudah ada!\n", name);
+        printf("Gunakan nama lain untuk Subgroddit baru.\n");
+        return;
+    }
 
-void handleViewSubgroddit(char *name, char *mode, char *order);
+    char subId[5];
+    sprintf(subId, "S%03d", globalSubCounter++);
+
+    SubGroddit *newSub = createSubGroddit(subId, name);
+    if(newSub != NULL){
+        insertSubGroddit(listSubGroddit, newSub);
+        printf("Subgroddit %s berhasil dibuat!\n", name);
+        printf("Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n");
+    } else{
+        printf("Gagal membuat subgroddit!\n");
+    }
+}
+
+void handleViewSubgroddit(char *name, char *mode, char *order){
+    if(!isLoggedIn){
+        printf("Anda harus login terlebih dahulu untuk melihat Subgroddit!\n");
+        return;
+    }
+
+    SubGroddit *sub = findSubGrodditByName(listSubGroddit, name);
+    if(sub == NULL){
+        printf("Subgroddit %s belum ditemukan!\n", name);
+        printf("Gunakan perintah CREATE_SUBGRODDIT untuk membuat Subgroddit terlebih dahulu.\n");
+        return;
+    }
+
+    boolean incr = str_equal(order, "INCR");
+    if(str_equal(mode, "HOT")){
+        sortSubGrodditHot(sub, incr);
+        printf("═════════════════════════════════════════\n");
+        printf("🔥 Subgroddit: %s (sorted by HOT %s)\n", name, incr ? "↑" : "↓");
+        printf("═════════════════════════════════════════\n");
+    } else if(str_equal(mode, "NEW")){
+        sortSubGrodditNew(sub, incr);
+        printf("═════════════════════════════════════════\n");
+        printf("🕓 Subgroddit: %s (sorted by NEW %s)\n", name, incr ? "↑" : "↓");
+        printf("═════════════════════════════════════════\n");
+    } else{
+        printf("Mode %s tidak dikenali!\n", mode);
+        printf("Gunakan HOT atau NEW sebagai mode yang valid.\n");
+        return;
+    }
+
+    int count = 1;
+    PostNode *curr = sub->posts.head;
+    while(curr != NULL){
+        Post *p = curr->post;
+        if(str_equal(mode, "HOT")){
+            printf("%d. [%s] %s (%d↑ / %d↓) - oleh %s\n", count++, p->id, p->title, p->upVote, p->downVote, p->author);
+        } else{
+            printf("%d. [%s] %s (%s) - oleh %s\n", count++, p->id, p->title, p->created_at, p->author);
+        }
+        curr = curr->next;
+    }
+
+    printf("═════════════════════════════════════════\n");
+    printf("Gunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
+}
 
 void handleComment(char *postId, int commentId);
 
