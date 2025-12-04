@@ -71,9 +71,44 @@ void printHelp()
     printf("═══════════════════════════════════════\n");
 }
 
-void wordToCString(Word w, char *str, int maxLen);
+void wordToCString(Word w, char *str, int maxLen) {
+    int len = (w.Length < maxLen - 1) ? w.Length : maxLen - 1;
+    int i;
+    for (i = 0; i < len; i++) {
+        str[i] = w.TabWord[i];
+    }
+    str[len] = '\0';
+}
+void updateCounters(ListSubGroddit *l){
+    SubGrodditNode *currSub = l->head;
+    int maxPostNum = 0;
+    int maxSubNum = 0;
 
-void updateCounters(ListSubGroddit *l);
+    while (currSub != NULL){
+        if (currSub->sub->id[0] == 'S'){
+            int subNum = atoi(currSub->sub->id + 1);
+            if (subNum > maxSubNum){
+                maxSubNum = subNum;
+            }
+        }
+
+        PostNode *currPost = currSub->sub->posts.head;
+        while (currPost != NULL){
+            if (currPost->post->id[0] == 'P'){
+                int postNum = atoi(currPost->post->id + 1);
+                if (postNum > maxPostNum){
+                    maxPostNum = postNum;
+                }
+                currPost = currPost->next;
+            }
+
+            currSub = currSub->next;
+        }
+
+        globalPostCounter = maxPostNum + 1;
+        globalSubCounter = maxSubNum + 1;
+    }
+}
 
 void handleRegister();
 
