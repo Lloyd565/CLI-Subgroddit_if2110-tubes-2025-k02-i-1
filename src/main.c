@@ -183,4 +183,61 @@ void handleUpvotePost(char *postId);
 
 int main()
 {
+    CreateEmptyUserList(&userList);
+    listSubGroddit = createListSubGroddit();
+    initVoteList();
+    initGlobalCommentId();
+    InitSocialGraph(100);
+
+    printWelcome();
+    printf("Masukkan folder konfigurasi untuk dimuat: ");
+    STARTWORD();
+    char configFolder[256];
+    wordToCString(currentWord, configFolder, 256);
+
+    LoadUser(&userList, configFolder);
+    LoadSubgroddit(listSubGroddit, configFolder);
+    LoadPost(listSubGroddit, configFolder);
+    LoadComment(listSubGroddit, configFolder);
+
+    char socialPath[512];
+    sprintf(socialPath, "%s/social.csv", configFolder);
+    LoadSocialData(socialPath);
+
+    updateCounters(listSubGroddit);
+
+    printf("File konfigurasi berhasil dimuat!\n");
+    printf("Ketik HELP untuk melihat daftar perintah.\n");
+
+    boolean running = true;
+    while(running){
+        printPrompt();
+        STARTWORD();
+        if(EndWord){
+            continue;
+        }
+        char command[256];
+        WordToString(currentWord, command);
+        if(str_equal(command, "QUIT")){
+            printf("Anda telah keluar dari program Groddit.\n");
+            running = false;
+        } else if(str_equal(command, "HELP")){
+            printHelp();
+        } else if(str_equal(command, "REGISTER")){
+            if (isLoggedIn){
+                printf("Anda tidak dapat melakukan registrasi akun karena telah login sebagai %s\n", currentUser->username);
+            } else{
+                handleRegister();
+            }
+        } else if(str_equal(command, "LOGIN")){
+            handleLogin();
+        } else if(str_equal(command, "LOGOUT")){
+            handleLogout();
+        } else if(str_equal(command, "PROFILE")){
+            ADVWORD();
+            char username[256];
+            WordToString(currentWord, username);
+            HandleProfileCommand(username);
+        }
+    }
 }
