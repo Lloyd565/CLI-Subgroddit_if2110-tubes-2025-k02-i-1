@@ -335,11 +335,134 @@ void handleViewSubgroddit(char *name, char *mode, char *order){
     printf("Gunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
 }
 
-void handleComment(char *postId, int commentId);
+void handleComment(char *postId, int commentId){
+    if (!isLoggedIn) {
+        printf("Anda harus login terlebih dahulu untuk memberi komentar!\n");
+        return;
+    }
+    
+    Post *post = NULL;
+    SubGrodditNode *curr = listSubGroddit->head;
+    
+    while (curr != NULL && post == NULL) {
+        post = findPostInSubGroddit(curr->sub, postId);
+        curr = curr->next;
+    }
+    
+    if (post == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postId);
+        return;
+    }
+    
+    printf("Masukkan isi komentar: ");
+    STARTWORD();
+    char content[2048];
+    WordToString(currentWord, content);
+    
+    postComment(post->root, commentId, content);
+}
 
-void handleDeleteComment(char *postId, int commentId);
+void handleDeleteComment(char *postId, int commentId){
+    if (!isLoggedIn) {
+        printf("Anda harus login terlebih dahulu untuk menghapus komentar!\n");
+        return;
+    }
+    
+    Post *post = NULL;
+    SubGrodditNode *curr = listSubGroddit->head;
+    
+    while (curr != NULL && post == NULL) {
+        post = findPostInSubGroddit(curr->sub, postId);
+        curr = curr->next;
+    }
+    
+    if (post == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postId);
+        return;
+    }
+    
+    deleteComment(post->root, commentId);
+}
 
-void handleUpvotePost(char *postId);
+void handleUpvotePost(char *postId){
+    if (!isLoggedIn) {
+        printf("Anda harus login terlebih dahulu untuk membarikan upvote!\n");
+        return;
+    }
+    
+    Post *post = NULL;
+    SubGrodditNode *curr = listSubGroddit->head;
+    
+    while (curr != NULL && post == NULL) {
+        post = findPostInSubGroddit(curr->sub, postId);
+        curr = curr->next;
+    }
+    
+    if (post == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postId);
+        return;
+    }
+    
+    if (str_equal(post->author, currentUser->id)) {
+        printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
+        return;
+    }
+    
+    upVotePost(post, currentUser->id);
+    printf("Anda berhasil memberikan upvote pada post [%s].\n", postId);
+}
+
+void handleDownvotePost(char *postId) {
+    if (!isLoggedIn) {
+        printf("Anda harus login terlebih dahulu untuk memberikan downvote!\n");
+        return;
+    }
+    
+    Post *post = NULL;
+    SubGrodditNode *curr = listSubGroddit->head;
+    
+    while (curr != NULL && post == NULL) {
+        post = findPostInSubGroddit(curr->sub, postId);
+        curr = curr->next;
+    }
+    
+    if (post == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postId);
+        return;
+    }
+    
+    if (str_equal(post->author, currentUser->id)) {
+        printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
+        return;
+    }
+    
+    downVotePost(post, currentUser->id);
+    printf("Anda berhasil memberikan downvote pada post [%s].\n", postId);
+}
+
+void handleUndoVotePost(char *postId) {
+    if (!isLoggedIn) {
+        printf("Anda harus login terlebih dahulu untuk undo vote!\n");
+        return;
+    }
+    
+    Post *post = NULL;
+    SubGrodditNode *curr = listSubGroddit->head;
+    
+    while (curr != NULL && post == NULL) {
+        post = findPostInSubGroddit(curr->sub, postId);
+        curr = curr->next;
+    }
+    
+    if (post == NULL) {
+        printf("Post dengan ID %s tidak ditemukan!\n", postId);
+        return;
+    }
+    
+    int voteType = getUserVote(currentUser->id, atoi(postId + 1), POST_TYPE);
+    unvotePost(post, currentUser->id, voteType);
+    printf("Vote Anda pada post [%s] berhasil dibatalkan.\n", postId);
+}
 
 int main()
 {

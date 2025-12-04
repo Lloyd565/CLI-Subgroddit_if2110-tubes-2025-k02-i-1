@@ -57,6 +57,10 @@ void handleDeleteComment(char *postId, int commentId);
 
 void handleUpvotePost(char *postId);
 
+void handleDownvotePost(char *postId);
+
+void handleUndoVotePost(char *postId);
+
 
 
 #endif
