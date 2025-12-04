@@ -7,6 +7,12 @@
 #define POST_TYPE 0
 #define COMMENT_TYPE 1
 
+void UPVOTE_POST(char target[]);
+void DOWNVOTE_POST(char target[]);
+void UNDO_VOTE_POST(char target[]);
+void UPVOTE_COMMENT(char PostID[],int target);
+void DOWNVOTE_COMMENT(char PostID[],int target);
+void UNDO_VOTE_COMMENT(char PostID[],int target);
 // Simple voting functions
 
 // Upvote a target (post or comment)

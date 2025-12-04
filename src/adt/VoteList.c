@@ -1,4 +1,4 @@
-#include "Vote.h"
+#include "VoteList.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -45,15 +45,16 @@ boolean addVote(char *userId, int targetId, int targetType, int voteType) {
     return true;
 }
 
-boolean removeVote(char *userId, int targetId, int targetType) {
+int removeVote(char *userId, int targetId, int targetType) {
     int index = findVoteIndex(userId, targetId, targetType);
-    if (index == -1) return false;    
+    if (index == -1) return 0;    
+    int voteType = votelist.votes[index].voteType;
     for (int i = index; i < votelist.count - 1; i++) {
         votelist.votes[i] = votelist.votes[i + 1];
     }
     
     votelist.count--;
-    return true;
+    return voteType;
 }
 
 void getVoteCount(int targetId, int targetType, int *upvotes, int *downvotes) {
