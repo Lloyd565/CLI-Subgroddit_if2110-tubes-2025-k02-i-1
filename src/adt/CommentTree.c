@@ -1,6 +1,6 @@
 
 #include "CommentTree.h"
-
+#include "../core/user.h"
 int globalCommentIdCounter = 1;
 
 void initGlobalCommentId() {
@@ -11,16 +11,16 @@ int getNextGlobalCommentId() {
     return globalCommentIdCounter++;
 }
 
-CommentTree createTreeNodeWithGlobalId(char content[]) {
+CommentTree createTreeNodeWithGlobalId(char content[],char author_id[]) {
     int globalId = getNextGlobalCommentId();
-    return createTreeNode(globalId, content);
+    return createTreeNode(globalId, content, author_id);
 }
 
 CommentTree CreateRoot(){
-    return createTreeNode(-1,".");
+    return createTreeNode(-1,".","-");
 }
 
-CommentTree createTreeNode(int id,char content[]){
+CommentTree createTreeNode(int id,char content[],char author_id[]){ //nanti ganti pake string.h
     CommentTree pohon=(CommentTree) malloc(sizeof(tree_node));
     pohon->id=id;
     pohon->upVote=0;
@@ -29,6 +29,7 @@ CommentTree createTreeNode(int id,char content[]){
     pohon->parent=NULL;
     pohon->children=NULL;
     pohon->content=malloc(strlen(content)+1);
+    strcpy(pohon->author_id, author_id);
     strcpy(pohon->content, content);
     return pohon;
 }
@@ -61,10 +62,10 @@ void ShowAllChildren(CommentTree parent, char indentation[]){
     {
         char temp[strlen(indentation)+10];
         if(i==parent->numChildren-1){
-            printf("%s└── [%d] %s\n",indentation,parent->children[i]->id,parent->children[i]->content);
+            printf("%s└── [%d] %s: %s\n",indentation,parent->children[i]->id,FindUserById(&userList,parent->children[i]->author_id)->username,parent->children[i]->content);
             sprintf(temp,"%s   ",indentation);
         } else {
-            printf("%s├── [%d] %s\n",indentation,parent->children[i]->id,parent->children[i]->content);
+            printf("%s├── [%d] %s: %s\n",indentation,parent->children[i]->id,FindUserById(&userList,parent->children[i]->author_id)->username,parent->children[i]->content);
             sprintf(temp,"%s|  ",indentation);
         }
         ShowAllChildren(parent->children[i],temp);

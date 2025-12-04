@@ -6,7 +6,7 @@
 /* === Implementasi fungsi ADT === */
 
 // Konstruktor //
-SubGroddit *createSubGroddit(char id[], char *name) {
+SubGroddit *createSubGroddit(char id[], char name[]) {
     SubGroddit *S = malloc(sizeof(SubGroddit));
 
     strcpy(S->id, id);

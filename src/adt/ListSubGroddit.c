@@ -1,5 +1,8 @@
 /* === Definisi penggunaan header ADT === */
 #include "ListSubGroddit.h"
+#include <string.h>
+#include <stdlib.h>
+#include <stddef.h>
 
 /* === Implementasi fungsi ADT === */
 

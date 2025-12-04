@@ -4,16 +4,17 @@
 /* === Pendefinisian dari ADT === */
 
 // Definisi penggunaan header
-#include "post.h"
 #include "boolean.h"
 
 // Definisi structur awal Subgroddit
+typedef struct post Post;
+
 typedef struct PostNode {
     Post *post;
     struct PostNode *next;
 } PostNode;
 
-typedef struct {
+typedef struct listPost {
     PostNode *head;
 } ListPost;
 

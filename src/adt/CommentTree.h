@@ -11,6 +11,7 @@ extern int globalCommentIdCounter;
 typedef struct tree_node* CommentTree;
 
 typedef struct tree_node {
+    char author_id[9];
     char *content;
     int id;
     int upVote;
@@ -50,7 +51,7 @@ CommentTree CreateRoot();
  *       - children initialized to NULL
  *       - parent initialized to NULL
  */
-CommentTree createTreeNode(int id, char content[]);
+CommentTree createTreeNode(int id, char content[],char author_id[]);
 
 /**
  * @brief Creates a new comment tree node with globally unique ID and specified content.
@@ -66,7 +67,7 @@ CommentTree createTreeNode(int id, char content[]);
  *       - children initialized to NULL
  *       - parent initialized to NULL
  */
-CommentTree createTreeNodeWithGlobalId(char content[]);
+CommentTree createTreeNodeWithGlobalId(char content[],char author_id[]);
 
 /**
  * @brief Initialize the global comment ID counter system.

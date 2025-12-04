@@ -1,7 +1,8 @@
 /* === Definisi penggunaan header ADT === */
-
 #include "ListPost.h"
+#include "post.h"
 #include <string.h>
+#include <stdlib.h>
 
 /* === Implementasi fungsi ADT === */
 

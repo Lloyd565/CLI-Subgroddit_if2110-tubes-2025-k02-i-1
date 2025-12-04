@@ -28,7 +28,7 @@ void initVoteList();
 boolean addVote(char *username, int targetId, int targetType, int voteType);
 
 // Remove user's vote on target
-boolean removeVote(char *username, int targetId, int targetType);
+int removeVote(char *username, int targetId, int targetType);
 
 // Count total votes for a target
 void getVoteCount(int targetId, int targetType, int *upvotes, int *downvotes);

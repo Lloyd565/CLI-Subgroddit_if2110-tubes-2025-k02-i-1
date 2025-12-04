@@ -4,8 +4,13 @@
 #include "../adt/CommentTree.h"
 #include "../adt/boolean.h"
 #include "../adt/post.h"
-#include "vote.h"
+#include "voteController.h"
 
+//sesuai nama fitur di spek
+void COMMENT(char postID[],int commentID);
+void DELETE_COMMENT(char postID[], int commentID);
+
+//helpers
 /**
  * @brief Posts a new comment as a reply to the specified target comment or post.
  * 
