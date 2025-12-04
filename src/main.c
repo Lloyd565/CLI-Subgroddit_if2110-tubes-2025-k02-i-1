@@ -642,6 +642,26 @@ int main()
             } else {
                 printf("Post dengan ID %s tidak ditemukan!\n", postId);
             }
+        } else if(str_equal(command, "FOLLOW")){
+            ADVWORD();
+            char username[256];
+            WordToString(currentWord, username);
+            HandleFollowCommand(username);
+        } else if(str_equal(command, "UNFOLLOW")){
+            ADVWORD();
+            char username[256];
+            WordToString(currentWord, username);
+            HandleUnfollowCommand(username);
+        } else if(str_equal(command, "FOLLOWERS")){
+            ADVWORD();
+            char username[256];
+            WordToString(currentWord, username);
+            HandleFollowersCommand(username);
+        } else if(str_equal(command, "FOLLOWING")){
+            ADVWORD();
+            char username[256];
+            WordToString(currentWord, username);
+            HandleFollowingCommand(username);
         }
     }
 }
