@@ -165,11 +165,105 @@ void handleLogout(){
     printf("Anda berhasil lgoout. Sampai jumpa di pertemuan berikutnya!\n");
 }
 
-void handlePost();
+void handlePost(){
+    if(!isLoggedIn){
+        printf("Anda harus login terlebih dahulu!\n");
+        return;
+    }
 
-void handleViewPost(char *postId);
+    char subName[256];
+    char title[256];
+    char content[2048];
 
-void handleDeletePost(char *postId);
+    printf("Masukkan nama Subgroddit: ");
+    STARTWORD();
+    WordToString(currentWord, subName);
+
+    SubGroddit *sub = findSubGrodditByName(listSubGroddit, subName);
+    if(sub == NULL){
+        printf("Subgroddit %s belum ditemukan!\n", subName);
+        printf("Gunakan perintah CREATE_SUBGRODDIT terlebih dahulu untuk membuat subgroddit baru.\n");
+        return;
+    }
+
+    printf("Masukkan judul post: ");
+    STARTWORD();
+    WordToString(currentWord, content);
+
+    char postId[5];
+    sprintf(postId, "P%03d", globalPostCounter++);
+
+    Post *newPost = createPost(content, postId, title, currentUser->id);
+    if(newPost != NULL){
+        addPostToSubGroddit(sub, newPost);
+        printf("Post berhasil dibuat dengan ID: %s di Subgroddit %s!\n", postId, subName);
+    } else{
+        printf("Gagal membuat post!\n");
+    }
+}
+
+void handleViewPost(char *postId){
+    if(!isLoggedIn){
+        printf("Anda harus login terlebih dahulu untuk melihat post!\n");
+        return;
+    }
+
+    Post *post = NULL;
+    SubGrodditNode *curr = listSubGroddit->head;
+
+    while(curr != NULL && post == NULL){
+        post = findPostInSubGroddit(curr->sub, postId);
+        curr = curr->next;
+    }
+
+    if(post == NULL){
+        printf("Post dengan ID %s tidak ditemukan!\n", postId);
+        return;
+    }
+    displayPost(*post);
+}
+
+void handleDeletePost(char *postId){
+    if (!isLoggedIn){
+        printf("Anda harus login terlebh dahulu untuk menghapus post!\n");
+        return;
+    }
+    Post *post = NULL;
+    SubGroddit *parentSub = NULL;
+    SubGrodditNode *curr = listSubGroddit->head;
+
+    while(curr != NULL && post == NULL){
+        post = findPostInSubGroddit(curr->sub, postId);
+        if(post != NULL){
+            parentSub = curr->sub;
+        }
+        curr = curr->next;
+    }
+    if(post == NULL){
+        printf("Post [%s] tidak ditemukan!\n", postId);
+        return;
+    }
+    if(!str_equal(post->author, currentUser->id)){
+        printf("Anda bukan pembuat post [%s]!\n", postId);
+        printf("Hanya pembuat post yang dapat menghapus postingan ini.\n");
+        return;
+    }
+
+    printf("Apakah Anda yakin ingin menghapus post [%s] \"%s\"? (Y/N)", postId, post->title);
+    STARTWORD();
+    char confirm[10];
+    WordToString(currentWord, confirm);
+
+    if(str_equal(confirm, "Y") || str_equal(confirm, "N")){
+        if(deletePostByID(&parentSub->posts, postId)){
+            printf("Post [%s] dan seluruh komentar terkait berhasil dihapus.\n", postId);
+        } else{
+            printf("Gagal menghapus post!\n");
+        }
+    } else{
+        printf("Penghapusan dibatalkan.\n");
+    }
+}
 
 void handleCreateSubgroddit(char *name);
 
