@@ -7,8 +7,9 @@
 #include "boolean.h"
 #include "mesinkarakter.h"
 
-#define NMax 255
+#define NMax 1000
 #define BLANK ' '
+#define MAX_COMMAND_ARGS 10
 
 typedef struct
 {
@@ -83,5 +84,21 @@ int WordToInt(Word w);
 
 Word StringToWord(char *str);
 /* Konversi string C ke Word */
+
+/* New Helpers for Input Handling */
+
+void ReadCommandWord(Word *command, int *argc, Word argv[], int maxArgc);
+/* Membaca command dari input pengguna. 
+   Membaca hingga BLANK atau newline atau semicolon. */
+
+void ReadStringUntil(char delimiter);
+/* Membaca string dari input pengguna hingga delimiter tertentu.
+   Mengabaikan leading blanks. */
+
+int ReadInt();
+/* Membaca integer dari input pengguna. */
+
+void ReadWord();
+/* Wrapper untuk STARTWORD/ADVWORD untuk membaca satu kata. */
 
 #endif

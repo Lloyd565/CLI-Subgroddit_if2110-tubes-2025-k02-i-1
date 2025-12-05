@@ -23,6 +23,10 @@ void LoadPost(ListSubGroddit *LSG, char *folder);
 
 void LoadComment(ListSubGroddit *LSG, char *folder);
 
+void LoadSocial(char *folder);
+
+void LoadVoting(char *folder);
+
 void SaveUser(UserList L, char *folder);
 
 void SaveSubgroddit (ListSubGroddit *LSG, char *folder);
@@ -31,8 +35,13 @@ void SavePost(ListSubGroddit *LSG, char *folder);
 
 void SaveComment(ListSubGroddit *LSG, char *folder);
 
+void SaveSocial(char *folder);
+
+void SaveVoting(char *folder);
+
 // Helpers
-int IsFolderNotExists(char *folder);
+int FolderExists(const char *folder);
+int CreateFolder(char *folder);
 
 void DelayMs(int ms);
 

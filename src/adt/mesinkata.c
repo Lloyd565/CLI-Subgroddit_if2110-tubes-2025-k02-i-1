@@ -9,7 +9,7 @@ void IgnoreBlanks()
     /* Mengabaikan satu atau beberapa BLANK
        I.S. : currentChar sembarang
        F.S. : currentChar ≠ BLANK atau currentChar = MARK */
-    while (currentChar == BLANK)
+    while (currentChar == BLANK || currentChar == '\n' || currentChar == '\r' || currentChar == '\t')
     {
         ADV();
     }
@@ -70,10 +70,13 @@ void CopyWord()
               currentChar adalah karakter sesudah karakter terakhir yang diakuisisi.
               Jika panjang kata melebihi CAPACITY, maka sisa kata terpotong */
     currentWord.Length = 0;
-    while (currentChar != BLANK && currentChar != MARK)
+    while (currentChar != BLANK &&
+           currentChar != MARK &&
+           currentChar != '\n' &&
+           currentChar != '\r' &&
+           currentChar != '\t')
     {
-        if (currentWord.Length < NMax)
-        { // jika lebih akan terpotong
+        if (currentWord.Length < NMax) {
             currentWord.TabWord[currentWord.Length++] = currentChar;
             ADV();
         }
@@ -189,7 +192,7 @@ void WordToString(Word w, char *str) {
     str[w.Length] = '\0';
 }
 
-/* Konversi Word yang berisi digit ke integer (tanpa string.h / atoi) */
+/* Konversi Word yang berisi digit ke integer */
 int WordToInt(Word w) {
     int sign = 1;
     int i = 0;
@@ -203,8 +206,6 @@ int WordToInt(Word w) {
     for (; i < w.Length; i++) {
         char c = w.TabWord[i];
         if (c < '0' || c > '9') {
-            /* kalau ketemu non-digit, kamu bebas mau return 0 / stop.
-               Untuk simple: kembalikan 0. */
             return 0;
         }
         value = value * 10 + (c - '0');
@@ -225,4 +226,144 @@ Word StringToWord(char *str) {
     w.Length = i;
 
     return w;
+}
+
+/* New Helpers for Input Handling */
+
+void ReadCommandWord(Word *command, int *argc, Word argv[], int maxArgs) {
+    int i;
+
+    /* Reset command */
+    command->Length = 0;
+    for (i = 0; i < NMax; i++) {
+        command->TabWord[i] = '\0';
+    }
+
+    *argc = 0;
+
+    /* Mulai baca satu baris command dari stdin */
+    START();        // baca dari stdin
+    IgnoreBlanks(); // lewati spasi / newline di depan
+
+    /* Kalau langsung newline / ';' / EOF -> command kosong */
+    if (currentChar == '\n' || currentChar == MARK || currentChar == EOF) {
+        return;
+    }
+
+    /* ----- Baca kata pertama: command ----- */
+    while (currentChar != BLANK &&
+           currentChar != '\n' &&
+           currentChar != MARK &&
+           currentChar != EOF)
+    {
+        if (command->Length < NMax) {
+            command->TabWord[command->Length] = currentChar;
+            command->Length++;
+        }
+        ADV();
+    }
+
+    /* ----- Baca argumen selanjutnya ----- */
+    while (currentChar != '\n' && currentChar != MARK && currentChar != EOF) {
+        /* Skip spasi/tab antar argumen */
+        while (currentChar == BLANK || currentChar == '\t') {
+            ADV();
+        }
+
+        if (currentChar == '\n' || currentChar == MARK || currentChar == EOF) {
+            break;
+        }
+
+        if (*argc < maxArgs) {
+            /* Inisialisasi arg ke-*argc */
+            argv[*argc].Length = 0;
+            for (i = 0; i < NMax; i++) {
+                argv[*argc].TabWord[i] = '\0';
+            }
+
+            /* Baca satu argumen sampai spasi/newline/';' */
+            while (currentChar != BLANK &&
+                   currentChar != '\n' &&
+                   currentChar != MARK &&
+                   currentChar != EOF)
+            {
+                if (argv[*argc].Length < NMax) {
+                    argv[*argc].TabWord[argv[*argc].Length] = currentChar;
+                    argv[*argc].Length++;
+                }
+                ADV();
+            }
+
+            (*argc)++;
+        } else {
+            /* Argumen kelebihan: baca dan buang */
+            while (currentChar != BLANK &&
+                   currentChar != '\n' &&
+                   currentChar != MARK &&
+                   currentChar != EOF)
+            {
+                ADV();
+            }
+        }
+    }
+
+    /* Di titik ini:
+       - Sudah sampai ';' atau '\n' atau EOF
+       - Pointer stdin ada di posisi setelah kata terakhir / sebelum newline
+       - START berikutnya akan lanjut dari sini */
+}
+
+
+
+void ReadStringUntil(char delimiter) {
+    /* Membaca string dari input pengguna hingga delimiter tertentu.
+       Selalu mulai dari baris baru (panggil START). */
+
+    START();            // mulai baca dari stdin (lanjutan stream)
+    IgnoreBlanks();     // skip spasi/newline awal
+
+    currentWord.Length = 0;
+    while (currentChar != delimiter &&
+           currentChar != '\n' &&
+           currentChar != MARK &&
+           currentChar != EOF)
+    {
+        if (currentWord.Length < NMax) {
+            currentWord.TabWord[currentWord.Length++] = currentChar;
+        }
+        ADV();
+    }
+    currentWord.TabWord[currentWord.Length] = '\0';
+
+    /* Consume delimiter kalau ada */
+    if (currentChar == delimiter) {
+        ADV();
+    }
+}
+
+
+int ReadInt() {
+    /* Membaca integer dari input pengguna. */
+    ReadWord();
+    return WordToInt(currentWord);
+}
+
+void ReadWord() {
+    /* Membaca satu kata dari input pengguna, dipisah spasi/newline/';'. */
+
+    START();            // mulai dari baris baru
+    IgnoreBlanks();
+
+    currentWord.Length = 0;
+    while (currentChar != BLANK &&
+           currentChar != '\n' &&
+           currentChar != MARK &&
+           currentChar != EOF)
+    {
+        if (currentWord.Length < NMax) {
+            currentWord.TabWord[currentWord.Length++] = currentChar;
+        }
+        ADV();
+    }
+    currentWord.TabWord[currentWord.Length] = '\0';
 }
