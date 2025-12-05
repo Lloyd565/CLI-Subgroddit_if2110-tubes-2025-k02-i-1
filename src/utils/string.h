@@ -20,4 +20,7 @@ void WordToCString(Word w, char *str, int maxLen);
 /* Menggabungkan 2 buah string berbeda*/
 void StrConcat(char *dest, const char *src);
 
+/* konversi string ke integer */
+int str_atoi(const char *str);
+
 #endif
