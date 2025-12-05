@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "main.h"
 
+
 int main() {
     // Initialize system
     initializeSystem();
@@ -11,23 +12,26 @@ int main() {
     showWelcomeMessage();
     
     // Main command loop
-    char input[1000];
-    char command[100];
-    char args[900];
+    Word cmd;
+    Word argv[MAX_COMMAND_ARGS];
+    int argc;
     
     while (1) {
-        printf("\n> ");
-        readInputLine(input, sizeof(input));
+        printf("\n>>> ");
+        ReadCommandWord(&cmd, &argc, argv, MAX_COMMAND_ARGS);
         
-        // Parse command and arguments
-        parseCommandLine(input, command, args);
+        
+        if (cmd.Length == 0) {
+            if (currentChar == EOF) break;
+            continue;
+        }
         
         // Process commands
-        if (str_equal(command, "QUIT")) {
+        if (isWordEqual(cmd, StringToWord("QUIT"))) {
             printf("Anda telah keluar dari program Groddit.\n");
             break;
         }
-        else if (str_equal(command, "REGISTER")) {
+        else if (isWordEqual(cmd, StringToWord("REGISTER"))) {
             if (isLoggedIn) {
                 printf("Anda tidak dapat melakukan registrasi karena telah login sebagai %s\n", currentUser->username);
             } else {
@@ -36,10 +40,12 @@ int main() {
                 char errorMsg[500];
                 
                 printf("Masukkan username: ");
-                readInputLine(username, sizeof(username));
+                ReadStringUntil(';');
+                WordToString(currentWord, username);
                 
                 printf("Masukkan kata sandi: ");
-                readInputLine(password, sizeof(password));
+                ReadStringUntil(';');
+                WordToString(currentWord, password);
                 
                 if (RegisterUser(&userList, username, password, errorMsg, sizeof(errorMsg))) {
                     printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", username);
@@ -48,7 +54,7 @@ int main() {
                 }
             }
         }
-        else if (str_equal(command, "LOGIN")) {
+        else if (isWordEqual(cmd, StringToWord("LOGIN"))) {
             if (isLoggedIn) {
                 printf("Anda sudah login sebagai %s\n", currentUser->username);
             } else {
@@ -57,10 +63,12 @@ int main() {
                 char errorMsg[500];
                 
                 printf("Masukkan username: ");
-                readInputLine(username, sizeof(username));
+                ReadStringUntil(';');
+                WordToString(currentWord, username);
                 
                 printf("Masukkan kata sandi: ");
-                readInputLine(password, sizeof(password));
+                ReadStringUntil(';');
+                WordToString(currentWord, password);
                 
                 if (LoginUser(&userList, username, password, errorMsg, sizeof(errorMsg))) {
                     printf("Login berhasil, selamat datang di Groddit!\n");
@@ -70,7 +78,7 @@ int main() {
                 }
             }
         }
-        else if (str_equal(command, "LOGOUT")) {
+        else if (isWordEqual(cmd, StringToWord("LOGOUT"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
@@ -78,226 +86,304 @@ int main() {
                 printf("Anda berhasil logout. Sampai jumpa di pertemuan berikutnya!\n");
             }
         }
-        else if (str_equal(command, "PROFILE")) {
+        else if (isWordEqual(cmd, StringToWord("PROFILE"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
-                HandleProfileCommand(args[0] ? args : currentUser->username);
+                if (argc < 1) {
+                    printf("Gunakan: PROFILE <username>;\n");
+                } else {
+                    printf("BOMBOCLAT\n"); //DEBUG
+                    char uname[MAX_USERNAME_LEN+1];
+                    WordToString(argv[0], uname);
+                    ShowUserProfile(&userList, currentUser->username, uname);
+                }
             }
         }
-        else if (str_equal(command, "POST")) {
+        else if (isWordEqual(cmd, StringToWord("POST"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
+                if (currentChar == ';') ADV();
                 POST();
             }
         }
-        else if (str_equal(command, "VIEW_POST")) {
+        else if (isWordEqual(cmd, StringToWord("VIEW_POST"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            } else if (args[0] == '\0') {
-                printf("Gunakan: VIEW_POST <post_id>\n");
             } else {
-                VIEW_POST(args);
+                if (argc < 1) {
+                    printf("Gunakan: VIEW_POST <post_id>;\n");
+                } else {
+                    char postId[64];
+                    WordToString(argv[0], postId);
+                    VIEW_POST(postId);
+                }
             }
         }
-        else if (str_equal(command, "DELETE_POST")) {
+        else if (isWordEqual(cmd, StringToWord("DELETE_POST"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            } else if (args[0] == '\0') {
-                printf("Gunakan: DELETE_POST <post_id>\n");
             } else {
-                DELETE_POST(args);
+                if (argc < 1) {
+                    printf("Gunakan: DELETE_POST <post_id>;");
+                } else {
+                    char postId[64];
+                    WordToString(argv[0], postId);
+                    DELETE_POST(postId);
+                }
             }
         }
-        else if (str_equal(command, "CREATE_SUBGRODDIT")) {
+        else if (isWordEqual(cmd, StringToWord("CREATE_SUBGRODDIT"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            } else if (args[0] == '\0') {
-                printf("Gunakan: CREATE_SUBGRODDIT <name>\n");
             } else {
-                CREATE_SUBGRODDIT(args);
+                if (argc < 1) {
+                    printf("Gunakan: CREATE_SUBGRODDIT <nama_subgroddit>;\n");
+                } else {
+                    char subName[MAX_SUB_NAME];
+                    WordToString(argv[0], subName);
+                    CREATE_SUBGRODDIT(subName);
+                }
             }
         }
-        else if (str_equal(command, "VIEW_SUBGRODDIT")) {
+        else if (isWordEqual(cmd, StringToWord("VIEW_SUBGRODDIT"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
-                char name[100], mode[10], order[10];
-                int parsed = sscanf(args, "%s %s %s", name, mode, order);
-                
-                if (parsed < 3) {
+                if (argc < 3) {
                     printf("Gunakan: VIEW_SUBGRODDIT <name> <mode> <order>\n");
                     printf("Mode: HOT atau NEW\n");
                     printf("Order: INCR atau DECR\n");
                 } else {
+                    char name[100];
+                    char mode[10];
+                    char order[10];
+
+                    WordToString(argv[0], name);
+                    WordToString(argv[1], mode);
+                    WordToString(argv[2], order);
+
                     VIEW_SUBGRODDIT(name, mode, order);
                 }
             }
         }
-        else if (str_equal(command, "COMMENT")) {
+        else if (isWordEqual(cmd, StringToWord("COMMENT"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
-                char postId[10];
-                int commentId;
-                int parsed = sscanf(args, "%s %d", postId, &commentId);
-                
-                if (parsed < 2) {
+                if (argc < 2) {
                     printf("Gunakan: COMMENT <post_id> <comment_id>\n");
                     printf("Gunakan -1 untuk komentar baru pada post\n");
                 } else {
+                    char postId[10];
+                    int commentId;
+                    
+                    WordToString(argv[0], postId);
+                    commentId = WordToInt(argv[1]);
                     COMMENT(postId, commentId);
                 }
             }
         }
-        else if (str_equal(command, "DELETE_COMMENT")) {
+        else if (isWordEqual(cmd, StringToWord("DELETE_COMMENT"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
-                char postId[10];
-                int commentId;
-                int parsed = sscanf(args, "%s %d", postId, &commentId);
-                
-                if (parsed < 2) {
+                if (argc < 2) {
                     printf("Gunakan: DELETE_COMMENT <post_id> <comment_id>\n");
                 } else {
+                    char postId[10];
+                    int commentId;
+                    
+                    WordToString(argv[0], postId);
+                    commentId = WordToInt(argv[1]);
                     DELETE_COMMENT(postId, commentId);
                 }
             }
         }
-        else if (str_equal(command, "UPVOTE_POST")) {
-            if (!isLoggedIn) {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            } else if (args[0] == '\0') {
-                printf("Gunakan: UPVOTE_POST <post_id>\n");
-            } else {
-                UPVOTE_POST(args);
-            }
-        }
-        else if (str_equal(command, "DOWNVOTE_POST")) {
-            if (!isLoggedIn) {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            } else if (args[0] == '\0') {
-                printf("Gunakan: DOWNVOTE_POST <post_id>\n");
-            } else {
-                DOWNVOTE_POST(args);
-            }
-        }
-        else if (str_equal(command, "UNDO_VOTE_POST")) {
-            if (!isLoggedIn) {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            } else if (args[0] == '\0') {
-                printf("Gunakan: UNDO_VOTE_POST <post_id>\n");
-            } else {
-                UNDO_VOTE_POST(args);
-            }
-        }
-        else if (str_equal(command, "UPVOTE_COMMENT")) {
+        else if (isWordEqual(cmd, StringToWord("UPVOTE_POST"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
-                char postId[10];
-                int commentId;
-                int parsed = sscanf(args, "%s %d", postId, &commentId);
-                
-                if (parsed < 2) {
-                    printf("Gunakan: UPVOTE_COMMENT <post_id> <comment_id>\n");
+                if (argc < 1) {
+                    printf("Gunakan: UPVOTE_POST <post_id>;\n");
                 } else {
+                    char postId[10];
+                    WordToString(argv[0], postId);
+                    UPVOTE_POST(postId);
+                }
+            }
+        }
+        else if (isWordEqual(cmd, StringToWord("DOWNVOTE_POST"))) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                if (argc < 1) {
+                    printf("Gunakan: DOWNVOTE_POST <post_id>\n");
+                } else {
+                    char postId[10];
+                    WordToString(argv[0], postId);
+                    DOWNVOTE_POST(postId);
+                }
+            }
+        }
+        else if (isWordEqual(cmd, StringToWord("UNDO_VOTE_POST"))) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                if (argc < 1) {
+                    printf("Gunakan: UNDO_VOTE_POST <post_id>\n");
+                } else {
+                    char postId[10];
+                    WordToString(argv[0], postId);
+                    UNDO_VOTE_POST(postId);
+                }
+            }
+        }
+        else if (isWordEqual(cmd, StringToWord("UPVOTE_COMMENT"))) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                if (argc < 2) {
+                    printf("Gunakan: UPVOTE_COMMENT <post_id> <comment_id>\n");
+                } else {    
+                    char postId[10];
+                    int commentId;
+
+                    WordToString(argv[0], postId);
+                    commentId = WordToInt(argv[1]);
                     UPVOTE_COMMENT(postId, commentId);
                 }
             }
         }
-        else if (str_equal(command, "DOWNVOTE_COMMENT")) {
+        else if (isWordEqual(cmd, StringToWord("DOWNVOTE_COMMENT"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
-                char postId[10];
-                int commentId;
-                int parsed = sscanf(args, "%s %d", postId, &commentId);
-                
-                if (parsed < 2) {
+                if (argc < 2) {
                     printf("Gunakan: DOWNVOTE_COMMENT <post_id> <comment_id>\n");
                 } else {
+                    char postId[10];
+                    int commentId;
+                    
+                    WordToString(argv[0], postId);
+                    commentId = WordToInt(argv[1]);
                     DOWNVOTE_COMMENT(postId, commentId);
                 }
             }
         }
-        else if (str_equal(command, "UNDO_VOTE_COMMENT")) {
+        else if (isWordEqual(cmd, StringToWord("UNDO_VOTE_COMMENT"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
-                char postId[10];
-                int commentId;
-                int parsed = sscanf(args, "%s %d", postId, &commentId);
-                
-                if (parsed < 2) {
+                if (argc < 2) {
                     printf("Gunakan: UNDO_VOTE_COMMENT <post_id> <comment_id>\n");
                 } else {
+                    char postId[10];
+                    int commentId;
+                    
+                    WordToString(argv[0], postId);
+                    commentId = WordToInt(argv[1]);
+                    DOWNVOTE_COMMENT(postId, commentId);
+                }
+            }
+        }
+        else if (isWordEqual(cmd, StringToWord("UNDO_VOTE_COMMENT"))) {
+            if (!isLoggedIn) {
+                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+            } else {
+                if (argc < 2) {
+                    printf("Gunakan: UNDO_VOTE_COMMENT <post_id> <comment_id>\n");
+                } else {
+                    char postId[10];
+                    int commentId;
+
+                    WordToString(argv[0], postId);
+                    commentId = WordToInt(argv[1]);
                     UNDO_VOTE_COMMENT(postId, commentId);
                 }
             }
         }
-        else if (str_equal(command, "FOLLOW")) {
+        else if (isWordEqual(cmd, StringToWord("FOLLOW"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            } else if (args[0] == '\0') {
-                printf("Gunakan: FOLLOW <username>\n");
             } else {
-                char errorMsg[500];
-                if (FollowUser(currentUser->username, args, errorMsg, sizeof(errorMsg))) {
-                    printf("Anda berhasil mengikuti %s.\n", args);
+                if (argc < 1) {
+                    printf("Gunakan: FOLLOW <username>\n");
                 } else {
-                    printf("%s\n", errorMsg);
+                    char username[MAX_USERNAME_LEN + 1];
+                    WordToString(argv[0], username);
+                    char errorMsg[500];
+                    if (FollowUser(currentUser->username, username, errorMsg, sizeof(errorMsg))) {
+                        printf("Anda berhasil mengikuti %s.\n", username);
+                    } else {
+                        printf("%s\n", errorMsg);
+                    }
                 }
             }
         }
-        else if (str_equal(command, "UNFOLLOW")) {
+        else if (isWordEqual(cmd, StringToWord("UNFOLLOW"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            } else if (args[0] == '\0') {
-                printf("Gunakan: UNFOLLOW <username>\n");
             } else {
-                char errorMsg[500];
-                if (UnfollowUser(currentUser->username, args, errorMsg, sizeof(errorMsg))) {
-                    printf("Anda berhasil berhenti mengikuti %s.\n", args);
+                if (argc < 1) {
+                    printf("Gunakan: UNFOLLOW <username>\n");
                 } else {
-                    printf("%s\n", errorMsg);
+                    char username[MAX_USERNAME_LEN + 1];
+                    WordToString(argv[0], username);
+                    char errorMsg[500];
+                    if (UnfollowUser(currentUser->username, username, errorMsg, sizeof(errorMsg))) {
+                        printf("Anda berhasil berhenti mengikuti %s.\n", username);
+                    } else {
+                        printf("%s\n", errorMsg);
+                    }
                 }
             }
         }
-        else if (str_equal(command, "FOLLOWERS")) {
+        else if (isWordEqual(cmd, StringToWord("FOLLOWERS"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
                 char username[MAX_USERNAME_LEN + 1];
-                if (args[0] == '\0') {
+                if (argc < 1) {
                     str_copy(username, currentUser->username, sizeof(username));
                 } else {
-                    str_copy(username, args, sizeof(username));
+                    WordToString(argv[0], username);
                 }
                 ShowFollowers(username);
             }
         }
-        else if (str_equal(command, "FOLLOWING")) {
+        else if (isWordEqual(cmd, StringToWord("FOLLOWING"))) {
             if (!isLoggedIn) {
                 printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
             } else {
                 char username[MAX_USERNAME_LEN + 1];
-                if (args[0] == '\0') {
+                if (argc < 1) {
                     str_copy(username, currentUser->username, sizeof(username));
                 } else {
-                    str_copy(username, args, sizeof(username));
+                    WordToString(argv[0], username);
                 }
                 ShowFollowing(username);
             }
         }
-        else if (command[0] == '\0') {
+        else if (isWordEqual(cmd, StringToWord("LOAD"))) {
+            LOAD(&userList, subgroddits, currentUser);
+        }
+        else if (isWordEqual(cmd, StringToWord("SAVE"))) {
+            char folder[256] = {0};
+            if (argc >= 1) {
+                WordToString(argv[0], folder);
+                SAVE(&userList, subgroddits, currentUser, folder);
+            } else {
+                SAVE(&userList, subgroddits, currentUser, NULL);
+            }
+        }
+        else if (cmd.Length == 0) {
             // Empty command, continue
             continue;
         }
         else {
-            printf("Perintah '%s' tidak dikenal. Silakan coba lagi.\n", command);
+            printf("Perintah '%s' tidak dikenal. Silakan coba lagi.\n", cmd.TabWord);
         }
     }
     
@@ -344,50 +430,7 @@ void showWelcomeMessage() {
 
 
 //this is placeholder, nanti ganti pake mesin kata
-void parseCommandLine(char *input, char *command, char *args) {
-    // Initialize
-    command[0] = '\0';
-    args[0] = '\0';
-    
-    // Skip leading whitespace
-    while (*input == ' ' || *input == '\t') {
-        input++;
-    }
-    
-    // Extract command
-    int i = 0;
-    while (*input && *input != ' ' && *input != '\t' && *input != '\n') {
-        command[i++] = *input++;
-    }
-    command[i] = '\0';
-    
-    // Skip whitespace between command and args
-    while (*input == ' ' || *input == '\t') {
-        input++;
-    }
-    
-    // Extract arguments
-    i = 0;
-    while (*input && *input != '\n' && i < 899) {
-        args[i++] = *input++;
-    }
-    args[i] = '\0';
-    
-    // Remove trailing newline from args if present
-    if (i > 0 && args[i-1] == '\n') {
-        args[i-1] = '\0';
-    }
-}
 
-void readInputLine(char *buffer, int maxLen) {
-    if (fgets(buffer, maxLen, stdin) != NULL) {
-        // Remove trailing newline
-        int len = strlen(buffer);
-        if (len > 0 && buffer[len-1] == '\n') {
-            buffer[len-1] = '\0';
-        }
-    }
-}
 
 void showMainMenu() {
     printf("\n=== TAMPILAN UTAMA ===\n");
