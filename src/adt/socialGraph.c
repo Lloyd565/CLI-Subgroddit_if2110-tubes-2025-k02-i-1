@@ -76,91 +76,69 @@ bool areFriends(Graph G, int u, int v)
 
 void addFollow(Graph *G, int u, int v)
 {
-    if (isFollowing(*G, u, v))
-    {
-        printf("User %d is already following user %d\n", u, v);
-        return;
-    }
+    // Removed validation checks - let social.c handle them
+    // Just add the follow relationship
+    
+    NodeGraphPtr newNode = (NodeGraphPtr)malloc(sizeof(NodeGraph));
+    newNode->userIndex = v;
+    newNode->next = G->adj[u];
+    G->adj[u] = newNode;
 
-    else if (u == v)
-    {
-        printf("User %d cannot follow themselves\n", u);
-        return;
-    }
-
-    else
-    {
-        NodeGraphPtr newNode = (NodeGraphPtr)malloc(sizeof(NodeGraph));
-        newNode->userIndex = v;
-        newNode->next = G->adj[u];
-        G->adj[u] = newNode;
-
-        NodeGraphPtr newRevNode = (NodeGraphPtr)malloc(sizeof(NodeGraph));
-        newRevNode->userIndex = u;
-        newRevNode->next = G->rev[v];
-        G->rev[v] = newRevNode;
-
-        printf("User %d is now following user %d\n", u, v);
-    }
+    NodeGraphPtr newRevNode = (NodeGraphPtr)malloc(sizeof(NodeGraph));
+    newRevNode->userIndex = u;
+    newRevNode->next = G->rev[v];
+    G->rev[v] = newRevNode;
+    
+    // No printf here - let social.c handle user messages
 }
 
 void unfollow(Graph *G, int u, int v)
 {
-    if (u == v)
-    {
-        printf("User %d cannot unfollow themselves.\n", u);
-        return;
-    }
+    // Removed validation checks - let social.c handle them
+    
+    // Remove from adj[u]
+    NodeGraphPtr curr = G->adj[u];
+    NodeGraphPtr prev = NULL;
 
-    else if (!isFollowing(*G, u, v))
+    while (curr != NULL)
     {
-        printf("User %d is not following %d.\n", u, v);
-        return;
-    }
-    else
-    {
-        NodeGraphPtr curr = G->adj[u];
-        NodeGraphPtr prev = NULL;
-
-        while (curr != NULL)
+        if (curr->userIndex == v)
         {
-            if (curr->userIndex == v)
-            {
-                if (prev == NULL)
-                    G->adj[u] = curr->next;
-                else
-                    prev->next = curr->next;
+            if (prev == NULL)
+                G->adj[u] = curr->next;
+            else
+                prev->next = curr->next;
 
-                free(curr);
-                break;
-            }
-
-            prev = curr;
-            curr = curr->next;
+            free(curr);
+            break;
         }
 
-        curr = G->rev[v];
-        prev = NULL;
+        prev = curr;
+        curr = curr->next;
+    }
 
-        while (curr != NULL)
+    // Remove from rev[v]
+    curr = G->rev[v];
+    prev = NULL;
+
+    while (curr != NULL)
+    {
+        if (curr->userIndex == u)
         {
-            if (curr->userIndex == u)
-            {
-                if (prev == NULL)
-                    G->rev[v] = curr->next;
-                else
-                    prev->next = curr->next;
+            if (prev == NULL)
+                G->rev[v] = curr->next;
+            else
+                prev->next = curr->next;
 
-                free(curr);
-                break;
-            }
-
-            prev = curr;
-            curr = curr->next;
+            free(curr);
+            break;
         }
 
-        printf("User %d has unfollowed %d.\n", u, v);
+        prev = curr;
+        curr = curr->next;
     }
+    
+    // No printf here - let social.c handle user messages
 }
 
 void printFollowing(Graph G, int u)

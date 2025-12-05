@@ -24,6 +24,7 @@ extern int PostBiggestID;
 extern int SubGrodditBiggestID;
 extern ListSubGroddit *subgroddits;
 void showMainMenu();
+void showHelp();
 void initializeSystem();
 
 

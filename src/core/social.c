@@ -204,9 +204,9 @@ void ShowFollowers(const char *username)
     int *followers = getFollowers(socialGraph, targetIdx, &count);
 
     printf("\n");
-    printf("═══════════════════════════════════\n");
+    printf("===================================\n");
     printf("Pengikut %s:\n", username);
-    printf("═══════════════════════════════════\n");
+    printf("===================================\n");
 
     if (count == 0)
     {
@@ -224,7 +224,7 @@ void ShowFollowers(const char *username)
             }
         }
     }
-    printf("═══════════════════════════════════\n\n");
+    printf("===================================\n\n");
 
     if (followers != NULL)
     {
@@ -258,9 +258,9 @@ void ShowFollowing(const char *username)
     int *following = getFollowing(socialGraph, targetIdx, &count);
 
     printf("\n");
-    printf("═══════════════════════════════════\n");
+    printf("===================================\n");
     printf("%s mengikuti:\n", username);
-    printf("═══════════════════════════════════\n");
+    printf("===================================\n");
 
     if (count == 0)
     {
@@ -278,7 +278,7 @@ void ShowFollowing(const char *username)
             }
         }
     }
-    printf("═══════════════════════════════════\n\n");
+    printf("===================================\n\n");
 
     if (following != NULL)
     {
@@ -349,7 +349,7 @@ void HandleFollowCommand(const char *targetUsername)
 
     if (success)
     {
-        printf("Anda berhasil mengikuti %s. \n", targetUsername);
+        printf("%s is now following %s.\n", currentUser->username, targetUsername);
     }
     else
     {
@@ -370,7 +370,7 @@ void HandleUnfollowCommand(const char *targetUsername)
 
     if (success)
     {
-        printf("Anda berhasil berhenti mengikuti %s.\n", targetUsername);
+        printf("%s has unfollowed %s.\n", currentUser->username, targetUsername);
     }
     else
     {
