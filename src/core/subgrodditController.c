@@ -8,7 +8,7 @@ ListSubGroddit *subgroddits;
 int SubGrodditBiggestID=0;
 void CREATE_SUBGRODDIT(char subgrodditname[]){
     char idStr[5];
-    sprintf(idStr, "%d", SubGrodditBiggestID);
+    sprintf(idStr, "S%03d", SubGrodditBiggestID);
     if(subgrodditname[0]!='r' || subgrodditname[1]!='/') {printf("Nama subgroddit perlu diawali dengan r/\n"); return;}
     if (findSubGrodditByName(subgroddits,subgrodditname)!=NULL) {printf("Subgroddit %s sudah ada!\nGunakan nama lain untuk Subgroddit baru.\n",subgrodditname); return;}
     SubGroddit *newsubgroddit=createSubGroddit(idStr, subgrodditname);
