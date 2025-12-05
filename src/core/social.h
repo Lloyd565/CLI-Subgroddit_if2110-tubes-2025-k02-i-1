@@ -9,14 +9,12 @@ extern Graph socialGraph;
 // Inisialisasi social graph dengan kapasitas maxUsers
 void InitSocialGraph(int maxUsers);
 
-// Mendapatkan index user dari userList berdasarkan username
-static int getUserIndexByUsername(const char *username);
+int getUserIndexByUsername(const char *username);
 
-// Mendapatkan index user dari userList berdasarkan userId
-static int getUserIndexById(const char *userId);
+int getUserIndexById(const char *userId);
 
-// Mendapatkan username berdasarkan index user dalam userList
-static const char* getUsernameByIndex(int index);
+const char *getUsernameByIndex(int index);
+
 
 // Operasi follow, return true jika berhasil, false jika tidak
 boolean FollowUser(const char *followerUsername, const char *targetUsername, char *errorMsg, int errorSize);
@@ -41,16 +39,8 @@ int GetFollowingCount(const char *username);
 // Cek apakah follower mengikuti target
 boolean IsUserFollowing (const char * follower, const char *target);
 
-// Menyimpan data social graph ke file CSV. Return true jika berhasil, false jika tidak.
-boolean SaveSocialData(const char *filename);
-
-// Memuat data social graph dari file CSV. Return true jika berhasil, false jika tidak.
-boolean LoadSocialData(const char *filename);
-
-
 // Handler untuk command "FOLLOW <username>"
 void HandleFollowCommand(const char *targetUsername);
-
 
 // Handler untuk command "UNFOLLOW <username>"
 void HandleUnfollowCommand(const char *targetUsername);
