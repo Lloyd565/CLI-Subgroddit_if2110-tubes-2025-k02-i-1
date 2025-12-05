@@ -2,9 +2,9 @@
 #include <stdlib.h>  
 #include <time.h>   
 #include "user.h"
-#include "adt/boolean.h"
-#include "utils/string.h"
-#include "adt/mesinkata.h"
+#include "../boolean.h"
+#include "../utils/string.h"
+#include "../adt/mesinkata.h"
 
 
 int   isLoggedIn           = 0;

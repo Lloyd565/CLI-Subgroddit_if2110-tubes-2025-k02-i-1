@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "social.h"
-#include "adt/boolean.h"
-#include "utils/string.h"
-#include "adt/mesinkata.h"
+#include "../boolean.h"
+#include "../utils/string.h"
+#include "../adt/mesinkata.h"
 
 Graph socialGraph;
 

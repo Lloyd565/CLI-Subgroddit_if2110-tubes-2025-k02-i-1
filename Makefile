@@ -1,61 +1,21 @@
-# This is a makefile for compiling your whole project.
-# It is used to compile all the source files in the src directory and link them together.
-# It is also used to clean up the build directory and remove all the object files and the executable.
-# The makefile is used to compile the project using the gcc compiler.
+CC = gcc
+CFLAGS = -Wall
 
-# Things to explore:
-# - Linux, MacOS, WSL for Windows
-# - Makefile variables
-# - Makefile rules
-# - Makefile targets
-# - Makefile dependencies
-# - Makefile commands
+SRC := $(wildcard src/*.c src/*/*.c)
+OBJS := $(SRC:src/%.c=build/%.o)
 
-# NOTE: YOU MAY CHANGE THIS MAKEFILE TO YOUR NEED
-TARGET      := bin/main
-SRC_DIR     := src
-BUILD_DIR   := build
+all: bin/main
 
-SRC_FILES   := $(shell find $(SRC_DIR) -name "*.c")
-OBJ_FILES   := $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRC_FILES))
+bin/main: $(OBJS)
+	mkdir -p bin
+	$(CC) $(OBJS) -o $@
 
-# Compiler and Flags
-CC          := gcc
-CFLAGS      := -Wall -Wextra -I$(SRC_DIR)
-DEBUG_FLAGS := -g
+build/%.o: src/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
-# Define phony targets
-.PHONY: all debug run clean clean-bin clean-all
-
-# Build the program
-all: $(TARGET)
-
-# link the final executable
-$(TARGET): $(OBJ_FILES)
-	@mkdir -p $(dir $@)
-	$(CC) $(OBJ_FILES) -o $@
-
-# compile each .c into .o under build/
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(DEBUG_FLAGS) -c $< -o $@
-
-# Debug build
-debug: CFLAGS += -DDEBUG
-debug: all
-
-# Run the program
-run: all
-	@./$(TARGET)
-
-# Clean build files
 clean:
-	@echo "Cleaning build files..."
-	rm -rf $(BUILD_DIR) $(TARGET)
+	rm -rf build bin
 
-# Clean binary file
-clean-bin:
-	@echo "Removing bin directory..."
-	rm -rf bin
-
-clean-all: clean clean-bin
+run: bin/main
+	./bin/main

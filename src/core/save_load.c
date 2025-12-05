@@ -1,14 +1,14 @@
 #include <stdio.h>
-#include "core/save_load.h"
+#include "save_load.h"
 #include "sys/stat.h"
 #include "sys/time.h"
 #include <time.h>
-#include "core/social.h"
-#include "core/postController.h"
-#include "core/subgrodditController.h"
-#include "adt/VoteList.h"
-#include "adt/CommentTree.h"
-#include "utils/string.h"
+#include "social.h"
+#include "postController.h"
+#include "subgrodditController.h"
+#include "../adt/VoteList.h"
+#include "../adt/CommentTree.h"
+#include "../utils/string.h"
 
 void SAVE(UserList *L, ListSubGroddit *LSG, User *currentUser, char *folderName) {
     char folder[256];
