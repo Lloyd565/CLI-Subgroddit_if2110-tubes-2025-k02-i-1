@@ -2,14 +2,13 @@
 #include "../adt/VoteList.h"
 #include "postController.h"
 #include "user.h"
-//todo: tambahkan kondisi ketika mengubah dari upvote ke downvote, dan ganti pakai string.h, dan tambahin comment->author
 void UPVOTE_POST(char target[]){ 
     Post *post=findPostByIdGlobal(target);
     if(post==NULL){
         printf("post tidak ditemukan");
         return;
     }
-    if(!strcmp(post->author_id,currentUser->id)){ //ganti pakai string.h
+    if(str_equal(post->author_id,currentUser->id)){
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
@@ -28,7 +27,7 @@ void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak 
         printf("post tidak ditemukan");
         return;
     }
-    if(!strcmp(post->author_id,currentUser->id)){
+    if(str_equal(post->author_id,currentUser->id)){
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
@@ -63,7 +62,7 @@ void UPVOTE_COMMENT(char PostID[],int target){
         printf("Comment tidak ditemukan");
         return;
     }
-    if(!strcmp(comment->author_id,currentUser->id)){ //nanti tambahin comment->author
+    if(str_equal(comment->author_id,currentUser->id)){ 
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
@@ -82,7 +81,7 @@ void DOWNVOTE_COMMENT(char PostID[],int target){
         printf("Comment tidak ditemukan");
         return;
     }
-    if(!strcmp(comment->author_id,currentUser->id)){ //nanti tambahin comment->author
+    if(str_equal(comment->author_id,currentUser->id)){ 
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }

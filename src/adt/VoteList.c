@@ -1,6 +1,6 @@
 #include "VoteList.h"
 #include <stdlib.h>
-#include <string.h>
+#include "../utils/string.h"
 #include <stdio.h>
 
 VoteList votelist;
@@ -15,7 +15,7 @@ int findVoteIndex(char *userId, int targetId, int targetType) {
     for (int i = 0; i < votelist.count; i++) {
         if (votelist.votes[i].targetId == targetId && 
             votelist.votes[i].targetType == targetType && 
-            strcmp(votelist.votes[i].userId, userId) == 0) {
+            str_equal(votelist.votes[i].userId, userId)) {
             return i;
         }
     }
@@ -36,7 +36,7 @@ boolean addVote(char *userId, int targetId, int targetType, int voteType) {
         votelist.votes = realloc(votelist.votes, votelist.capacity * sizeof(Vote));
         if (votelist.votes == NULL) return false;
     }    
-    strcpy(votelist.votes[votelist.count].userId, userId);
+    str_copy(votelist.votes[votelist.count].userId, userId,9);
     votelist.votes[votelist.count].targetId = targetId;
     votelist.votes[votelist.count].targetType = targetType;
     votelist.votes[votelist.count].voteType = voteType;
