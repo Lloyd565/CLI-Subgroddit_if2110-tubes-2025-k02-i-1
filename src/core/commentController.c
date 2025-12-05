@@ -1,11 +1,13 @@
 #include "commentController.h"
 #include "postController.h"
 #include "user.h"
+#include "../utils/string.h"
 void COMMENT(char postID[],int commentID){
     Post *post=findPostByIdGlobal(postID);
     printf("Masukkan isi komentar: ");
     char konten[100];
-    scanf("%s",konten); //nanti ganti dengan string.h punya richard
+    ReadStringUntil(';');
+    str_copy(konten, currentWord.TabWord, sizeof(konten));
     postComment(post->root,commentID,konten);
 }
 void DELETE_COMMENT(char postID[], int commentID){

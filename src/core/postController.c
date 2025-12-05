@@ -6,18 +6,25 @@ void POST(){
     char namasubgroddit[1000];
     char judul[1000];
     char konten[1000];
-    scanf("%s",namasubgroddit); //nanti ganti pake mesin kata
+    
+    ReadStringUntil(';');
+    str_copy(namasubgroddit, currentWord.TabWord, sizeof(namasubgroddit));
+    
     SubGroddit *subgroddit=findSubGrodditByName(subgroddits,namasubgroddit);
     if(subgroddit==NULL){
         printf("subgroddit ini tidak ada");
         return;
     }
     printf("Masukkan judul post: ");
-    scanf("%s",judul); //nanti ganti pake mesin kata
+    ReadStringUntil(';');
+    str_copy(judul, currentWord.TabWord, sizeof(judul));
+    
     printf("Masukkan konten post: ");
-    scanf("%s",konten); //nanti ganti pake mesin kata
+    ReadStringUntil(';');
+    str_copy(konten, currentWord.TabWord, sizeof(konten));
+    
     char ini[100];
-    sprintf(ini,"P%03d",PostBiggestID); //todo: ganti dengan string.h buatan richard
+    sprintf(ini,"P%03d",PostBiggestID);
     Post *post=createPost(konten,ini,judul,currentUser->id);
     insertPost(&subgroddit->posts,post);
     PostBiggestID++;
@@ -43,8 +50,10 @@ void DELETE_POST(char postID[]){
                     return;
                 }
                 printf("Apakah Anda yakin ingin menghapus post [%s] \"%s\"? (Y/N)", postID,foundPost->title);
-                char confirm[1];
-                scanf("%s",confirm); //nanti ganti dengan mesin kata
+                char confirm[10];
+                ReadStringUntil(';');
+                str_copy(confirm, currentWord.TabWord, sizeof(confirm));
+                
                 if(!strcmp(confirm,"Y")){
                     deletePostByID(&currentNode->sub->posts,postID);
                 } else {
