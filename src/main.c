@@ -400,29 +400,6 @@ int main()
 
                     WordToString(argv[0], postId);
                     commentId = WordToInt(argv[1]);
-                    DOWNVOTE_COMMENT(postId, commentId);
-                }
-            }
-        }
-        else if (isWordEqual(cmd, StringToWord("UNDO_VOTE_COMMENT")))
-        {
-            if (!isLoggedIn)
-            {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
-            }
-            else
-            {
-                if (argc < 2)
-                {
-                    printf("Gunakan: UNDO_VOTE_COMMENT <post_id> <comment_id>\n");
-                }
-                else
-                {
-                    char postId[10];
-                    int commentId;
-
-                    WordToString(argv[0], postId);
-                    commentId = WordToInt(argv[1]);
                     UNDO_VOTE_COMMENT(postId, commentId);
                 }
             }

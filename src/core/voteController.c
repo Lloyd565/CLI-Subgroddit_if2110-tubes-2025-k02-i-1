@@ -54,6 +54,10 @@ void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak 
 }
 void UNDO_VOTE_POST(char target[]){
     Post *post=findPostByIdGlobal(target);
+    if(post==NULL){
+        printf("post tidak ditemukan");
+        return;
+    }
     int retcode=unvote(currentUser->id,atoi(target+1),POST_TYPE);
     if(retcode==0){
         printf("Anda belum memberikan vote untuk post ini.");
@@ -69,7 +73,12 @@ void UNDO_VOTE_POST(char target[]){
     printf("Anda berhasil melakukan unvote pada post ini");
 }
 void UPVOTE_COMMENT(char PostID[],int target){
-    CommentTree comment = searchbyid(findPostByIdGlobal(PostID)->root,target);
+    Post *post=findPostByIdGlobal(PostID);
+    if(post==NULL){
+        printf("post tidak ditemukan");
+        return;
+    }
+    CommentTree comment = searchbyid(post->root,target);
     if(comment==NULL){
         printf("Comment tidak ditemukan");
         return;
@@ -94,7 +103,12 @@ void UPVOTE_COMMENT(char PostID[],int target){
     printf("Anda berhasil memberikan upvote pada comment #%d", target);
 }
 void DOWNVOTE_COMMENT(char PostID[],int target){
-    CommentTree comment = searchbyid(findPostByIdGlobal(PostID)->root,target);
+    Post *post=findPostByIdGlobal(PostID);
+    if(post==NULL){
+        printf("post tidak ditemukan");
+        return;
+    }
+    CommentTree comment = searchbyid(post->root,target);
     if(comment==NULL){
         printf("Comment tidak ditemukan");
         return;
@@ -119,7 +133,12 @@ void DOWNVOTE_COMMENT(char PostID[],int target){
     printf("Anda berhasil memberikan downvote pada comment #%d", target);
 }
 void UNDO_VOTE_COMMENT(char PostID[],int target){
-    CommentTree comment = searchbyid(findPostByIdGlobal(PostID)->root,target);
+    Post *post=findPostByIdGlobal(PostID);
+    if(post==NULL){
+        printf("post tidak ditemukan");
+        return;
+    }
+    CommentTree comment = searchbyid(post->root,target);
     if(comment==NULL){
         printf("Comment tidak ditemukan");
         return;
