@@ -88,11 +88,30 @@ void EnablePasswordHashing(void) {
 }
 
 void DisablePasswordHashing(void) {
+    /* 
+     * LOCK: Jika hashing sudah diaktifkan, tidak bisa dinonaktifkan!
+     * Sesuai spesifikasi: "sekali aktif tidak bisa dinonaktifkan"
+     */
+    if (passwordHashingEnabled) {
+        /* Hashing sudah aktif, abaikan perintah disable */
+        return;
+    }
     passwordHashingEnabled = false;
 }
 
 void TogglePasswordHashing(void) {
-    passwordHashingEnabled = !passwordHashingEnabled;
+    /* 
+     * Jika belum aktif, aktifkan.
+     * Jika sudah aktif, TIDAK BISA dinonaktifkan.
+     */
+    if (!passwordHashingEnabled) {
+        passwordHashingEnabled = true;
+    }
+    /* Jika sudah true, tetap true (tidak di-toggle off) */
+}
+
+boolean IsPasswordHashingEnabled(void) {
+    return passwordHashingEnabled;
 }
 
 

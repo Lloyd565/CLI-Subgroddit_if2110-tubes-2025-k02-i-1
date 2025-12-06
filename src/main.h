@@ -17,6 +17,7 @@
 #include "core/voteController.h"
 #include "core/social.h"
 #include "core/save_load.h"
+#include "core/security.h"
 #include "utils/string.h"
 #include "adt/mesinkata.h"
 

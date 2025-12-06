@@ -40,13 +40,28 @@ extern UserList userList;
  *
  * LoginUser TIDAK bergantung pada flag ini; ia mendeteksi sendiri apakah
  * password tersimpan berupa hash atau plain.
+ *
+ * PENTING: Setelah hashing diaktifkan, TIDAK BISA dinonaktifkan lagi!
  */
 extern boolean passwordHashingEnabled;
 
 /* Mengatur mode hashing global (mempengaruhi REGISTER / penyimpanan baru) */
 void EnablePasswordHashing(void);
+
+/* 
+ * DisablePasswordHashing - TIDAK AKAN BERPENGARUH jika hashing sudah pernah aktif!
+ * Setelah hashing diaktifkan, tidak bisa dinonaktifkan.
+ */
 void DisablePasswordHashing(void);
+
+/* 
+ * TogglePasswordHashing - Hanya bisa mengaktifkan, tidak bisa menonaktifkan
+ * Jika sudah aktif, toggle tidak akan menonaktifkan.
+ */
 void TogglePasswordHashing(void);
+
+/* Cek status hashing saat ini */
+boolean IsPasswordHashingEnabled(void);
 
 /* ====== OPERASI LIST USER ====== */
 void    CreateEmptyUserList(UserList *L);

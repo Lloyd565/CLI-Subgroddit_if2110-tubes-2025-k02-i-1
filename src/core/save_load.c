@@ -40,6 +40,7 @@ void SAVE(UserList *L, ListSubGroddit *LSG, User *currentUser, char *folderName)
     
     printf("Mohon tunggu...\n");
     PrintWithDots("1", 300);
+    SaveSecurityConfig(folder);
     SaveUser(*L, folder);
     SaveSubgroddit(LSG, folder);
     SavePost(LSG, folder);
@@ -74,6 +75,8 @@ void LOAD(UserList *L, ListSubGroddit *LSG, User *currentUser) {
     PrintWithDots("1", 300);
     PrintWithDots("2", 300);
 
+    LoadSecurityConfig(folder);
+    printf("Security config berhasil dimuat.\n");
     LoadUser(L, folder);
     printf("User berhasil dimuat.\n");
     LoadSubgroddit(LSG, folder);
@@ -889,4 +892,88 @@ void SaveCommentRecursive(FILE *f, CommentTree node, char *post_id, int parent_i
     for (int i = 0; i < node->numChildren; i++) {
         SaveCommentRecursive(f, node->children[i], post_id, node->id, count);
     }
+}
+
+void SaveSecurityConfig(char *folder) {
+    char path[256];
+    snprintf(path, sizeof(path), "%s/config.csv", folder);
+    
+    FILE *f = fopen(path, "w");
+    if (f == NULL) {
+        printf("[SaveSecurityConfig] Error: Tidak dapat membuka file %s\n", path);
+        return;
+    }
+    
+    fprintf(f, "setting,value\n");
+    fprintf(f, "password_hashing,%s\n", IsPasswordHashingEnabled() ? "enabled" : "disabled");
+    fprintf(f, "file_encryption,%s\n", IsFileEncryptionEnabled() ? "enabled" : "disabled");
+    
+    fclose(f);
+    printf("[SaveSecurityConfig] Berhasil menyimpan konfigurasi keamanan ke %s\n", path);
+}
+
+void LoadSecurityConfig(char *folder) {
+    char path[256];
+    snprintf(path, sizeof(path), "%s/config.csv", folder);
+    
+    FILE *file = fopen(path, "r");
+    if (file == NULL) {
+        /* File konfigurasi tidak ada, gunakan default */
+        printf("[LoadSecurityConfig] File config.csv tidak ditemukan, menggunakan default\n");
+        return;
+    }
+    
+    /* Skip header */
+    STARWORD_FILE(file, ',');
+    while (!EndWord && currentChar != '\n') {
+        ADVWORD_FILE(',');
+    }
+    if (currentChar == '\n') ADV();
+    
+    while (!EOP) {
+        char setting[64];
+        char value[64];
+        
+        /* setting name */
+        ADVWORD_FILE(',');
+        if (EndWord || currentWord.Length == 0) break;
+        WordToCString(currentWord, setting, 64);
+        
+        /* value */
+        ADVWORD_FILE(',');
+        WordToCString(currentWord, value, 64);
+        
+        /* Strip newline/carriage return */
+        int len = str_len(value);
+        while (len > 0 && (value[len-1] == '\r' || value[len-1] == '\n')) {
+            value[len-1] = '\0';
+            len--;
+        }
+        
+        /* Skip to next line */
+        while (currentChar != '\n' && !EOP) {
+            ADV();
+        }
+        if (currentChar == '\n') ADV();
+        
+        /* Process settings */
+        if (str_cmp(setting, "password_hashing") == 0) {
+            if (str_cmp(value, "enabled") == 0) {
+                EnablePasswordHashing();
+                printf("[LoadSecurityConfig] Password hashing: ENABLED (locked)\n");
+            } else {
+                printf("[LoadSecurityConfig] Password hashing: disabled\n");
+            }
+        } else if (str_cmp(setting, "file_encryption") == 0) {
+            if (str_cmp(value, "enabled") == 0) {
+                EnableFileEncryption();
+                printf("[LoadSecurityConfig] File encryption: enabled\n");
+            } else {
+                DisableFileEncryption();
+                printf("[LoadSecurityConfig] File encryption: disabled\n");
+            }
+        }
+    }
+    
+    fclose(file);
 }

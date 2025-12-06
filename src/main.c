@@ -557,6 +557,36 @@ int main()
                 ShowFollowing(username);
             }
         }
+        else if (isWordEqual(cmd, StringToWord("TOGGLE_PASSWORD_HASHING")))
+        {
+            if (IsPasswordHashingEnabled())
+            {
+                printf("Password hashing sudah aktif dan TIDAK DAPAT dinonaktifkan.\n");
+                printf("Fitur ini akan tetap aktif untuk menjaga keamanan data pengguna.\n");
+            }
+            else
+            {
+                EnablePasswordHashing();
+                printf("Password hashing berhasil DIAKTIFKAN.\n");
+                printf("PERHATIAN: Fitur ini tidak dapat dinonaktifkan setelah diaktifkan!\n");
+                printf("Semua password baru akan disimpan dalam bentuk hash.\n");
+            }
+        }
+        else if (isWordEqual(cmd, StringToWord("TOGGLE_FILE_ENCRYPTION")))
+        {
+            if (IsFileEncryptionEnabled())
+            {
+                DisableFileEncryption();
+                printf("File encryption berhasil DINONAKTIFKAN.\n");
+                printf("File konfigurasi akan disimpan dalam bentuk plain text.\n");
+            }
+            else
+            {
+                EnableFileEncryption();
+                printf("File encryption berhasil DIAKTIFKAN.\n");
+                printf("File konfigurasi akan disimpan dalam bentuk terenkripsi.\n");
+            }
+        }
         else if (isWordEqual(cmd, StringToWord("HELP")))
         {
             showHelp();
@@ -640,6 +670,7 @@ void performInitialLoad()
 
             theme_banana_loading("Memuat data Groddit", 10);
             
+            LoadSecurityConfig(folder);
             LoadUser(&userList, folder);
             LoadSubgroddit(subgroddits, folder);
             LoadPost(subgroddits, folder);
@@ -710,7 +741,14 @@ void showHelp()
     printf("LOAD [folder]                               : Muat data dari folder\n");
     printf("SAVE [folder]                               : Simpan data ke folder\n");
 
+    theme_print_section("Security");
+    printf("TOGGLE_PASSWORD_HASHING   : Aktifkan hash password (tidak dapat dinonaktifkan)\n");
+    printf("TOGGLE_FILE_ENCRYPTION    : Toggle enkripsi file on/off\n");
+
+
     theme_print_section("Lainnya");
     printf("QUIT                                        : Keluar dari program\n");
     printf("HELP                                        : Tampilkan bantuan ini\n");
+
+    printf("==============================================\n");
 }

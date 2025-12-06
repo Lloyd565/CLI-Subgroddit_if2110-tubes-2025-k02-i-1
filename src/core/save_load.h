@@ -8,6 +8,7 @@
 #include "../utils/string.h"
 #include "user.h"
 #include "commentController.h"
+#include "security.h"
 
 #define CLOCKS_PER_SEC 1000
 
@@ -48,4 +49,9 @@ void DelayMs(int ms);
 void PrintWithDots(const char *text, int dotDelayMs);
 
 void SaveCommentRecursive(FILE *f, CommentTree node, char *post_id, int parent_id, int *count);
+
+/* Security configuration save/load */
+void SaveSecurityConfig(char *folder);
+void LoadSecurityConfig(char *folder);
+
 #endif
