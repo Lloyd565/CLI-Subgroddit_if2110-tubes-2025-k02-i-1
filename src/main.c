@@ -10,7 +10,6 @@ int main()
 
     // Show welcome message and do initial load
     performInitialLoad();
-    showWelcomeMessage();
 
     // Main command loop
     Word cmd;
@@ -603,25 +602,32 @@ void showWelcomeMessage()
 void performInitialLoad()
 {
     char folder[256];
-    printf("\n");
-    printf("Masukkan folder konfigurasi untuk dimuat: ");
-    ReadStringUntil(';');
-    WordToString(currentWord, folder);
+    boolean folderValid = false;
     
-    if (!FolderExists(folder)) {
-        printf("Tidak ada folder yang dimaksud!\n");
-        return;
+    while (!folderValid) {
+        printf("\n");
+        printf("Masukkan folder konfigurasi untuk dimuat: ");
+        ReadStringUntil(';');
+        WordToString(currentWord, folder);
+        
+        if (FolderExists(folder)) {
+            folderValid = true;
+            
+            LoadUser(&userList, folder);
+            LoadSubgroddit(subgroddits, folder);
+            LoadPost(subgroddits, folder);
+            LoadComment(subgroddits, folder);
+            LoadSocial(folder);
+            LoadVoting(folder);
+            
+            printf("File konfigurasi berhasil dimuat!\n");
+            printf("\n");
+            showWelcomeMessage();
+        } else {
+            printf("Tidak ada folder yang dimaksud!\n");
+            printf("Silakan coba lagi.\n");
+        }
     }
-    
-    // Load config awal
-    LoadUser(&userList, folder);
-    LoadSubgroddit(subgroddits, folder);
-    LoadPost(subgroddits, folder);
-    LoadComment(subgroddits, folder);
-    LoadSocial(folder);
-    LoadVoting(folder);
-    
-    printf("File konfigurasi berhasil dimuat!\n");
 }
 
 // this is placeholder, nanti ganti pake mesin kata
