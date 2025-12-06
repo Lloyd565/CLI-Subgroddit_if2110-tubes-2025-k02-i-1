@@ -1,16 +1,18 @@
 #include "commentController.h"
 #include "postController.h"
 #include "user.h"
+#include "../utils/string.h"
 void COMMENT(char postID[],int commentID){
     Post *post=findPostByIdGlobal(postID);
     printf("Masukkan isi komentar: ");
     char konten[100];
-    scanf("%s",konten); //nanti ganti dengan string.h punya richard
+    ReadStringUntil(';');
+    str_copy(konten, currentWord.TabWord, sizeof(konten));
     postComment(post->root,commentID,konten);
 }
 void DELETE_COMMENT(char postID[], int commentID){
     Post *post=findPostByIdGlobal(postID);
-    deleteComment(post->root,commentID);
+    deleteComment(post->root,commentID,currentUser->id);
 }
 
 //helper
@@ -27,38 +29,27 @@ void ShowComment(CommentTree root,int targetId){
     showItself(target);
     showChildren(target);
 }
-void deleteComment(CommentTree root,int targetId){
+void deleteComment(CommentTree root,int targetId,char userid[]){
     if(targetId==-1){printf("Can not remove root\n"); return;}
     CommentTree target= searchbyid(root,targetId);
+    if(!str_equal(target->author_id,userid)){ printf("Anda bukan pembuat komentar ini\n"); return;}
     if(target==NULL) {printf("reply/comment with this id does not found\n"); return;}
     if (!deleteTree(target)) {printf("Error happen while deleting reply/comment\n"); return;}
     printf("comment with id %d successfully deleted\n",targetId);
 }
-
-boolean upvoteComment(Post *post, int commentId, char *userId) {
-    boolean result = upvote(userId, commentId, COMMENT_TYPE);
-    if (result) {
-        updateCommentVoteCounts(post->root, commentId);
+int CountUserComment(char userId[]){
+    SubGrodditNode *currentNode = subgroddits->head;  
+    int x=0;  
+    while (currentNode != NULL) {
+        if (currentNode->sub != NULL) {
+            PostNode *p=currentNode->sub->posts.head;
+            while (p!=NULL)
+            {
+                x+=countUserCommentInsideRoot(p->post->root,userId);
+                p=p->next;
+            }
+        }
+        currentNode = currentNode->next; 
     }
-    return result;
-}
-
-boolean downvoteComment(Post *post, int commentId, char *userId) {
-    boolean result = downvote(userId, commentId, COMMENT_TYPE);
-    if (result) {
-        updateCommentVoteCounts(post->root, commentId);
-    }
-    return result;
-}
-
-boolean unvoteComment(Post *post, int commentId, char *userId) {
-    boolean result = unvote(userId, commentId, COMMENT_TYPE);
-    if (result) {
-        updateCommentVoteCounts(post->root, commentId);
-    }
-    return result;
-}
-
-boolean hasUserVotedComment(int commentId, char *userId) {
-    return isVoted(userId, commentId, COMMENT_TYPE);
+    return x;
 }

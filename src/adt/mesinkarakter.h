@@ -12,12 +12,6 @@
 extern char currentChar;
 extern boolean EOP;
 
-typedef enum {
-    MODE_STDIN,
-    MODE_FILE
-} InputMode;
-
-extern InputMode inputMode;
 extern FILE *pita;
 
 void START();
@@ -35,16 +29,9 @@ void ADV();
           currentChar mungkin = MARK
           Jika  currentChar = MARK maka EOP akan menyala (true) */
 
-void STARTFILE(char *filename);
-/* Membaca dari file
-   I.S. : sembarang
-   F.S. : currentChar adalah karakter pertama dari file
-          EOP = true jika file kosong atau gagal dibuka */
-
-void ADVFILE();
-/* Majukan karakter dari file */
-
-void CLOSEFILE();
-/* Menutup file yang sedang dibaca */
+void START_FILE(FILE *file);
+/* Membaca dari file pointer
+   I.S. : file sudah dibuka
+   F.S. : currentChar adalah karakter pertama dari file */
 
 #endif

@@ -2,14 +2,13 @@
 #include "../adt/VoteList.h"
 #include "postController.h"
 #include "user.h"
-//todo: tambahkan kondisi ketika mengubah dari upvote ke downvote, dan ganti pakai string.h, dan tambahin comment->author
 void UPVOTE_POST(char target[]){ 
     Post *post=findPostByIdGlobal(target);
     if(post==NULL){
         printf("post tidak ditemukan");
         return;
     }
-    if(!strcmp(post->author_id,currentUser->id)){ //ganti pakai string.h
+    if(str_equal(post->author_id,currentUser->id)){
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
@@ -17,10 +16,16 @@ void UPVOTE_POST(char target[]){
     if(retcode==0){
         printf("Anda sudah memberikan upvote pada post [%s].",target);
         return;
-    } 
+    } else if(retcode==-1){
+        post->downVote--;
+        post->upVote++;
+        FindUserById(&userList,post->author_id)->karma++;
+        printf("Vote Anda pada post [%s] berhasil diubah menjadi upvote.\n", target);
+        return;
+    }
     post->upVote++;
     FindUserById(&userList,post->author_id)->karma++;
-    printf("Anda berhasil memberikan upvote pada post [P001]");
+    printf("Anda berhasil memberikan upvote pada post [%s]\n", target);
 }
 void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak ditemukan
     Post *post=findPostByIdGlobal(target);
@@ -28,24 +33,30 @@ void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak 
         printf("post tidak ditemukan");
         return;
     }
-    if(!strcmp(post->author_id,currentUser->id)){
+    if(str_equal(post->author_id,currentUser->id)){
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
     int retcode=downvote(currentUser->id,atoi(target+1),POST_TYPE);
     if(retcode==0){
-        printf("Anda sudah memberikan upvote pada post [%s].",target);
+        printf("Anda sudah memberikan downvote pada post [%s].\n", target);
         return;
-    } 
+    } else if(retcode==-1){
+        post->downVote++;
+        post->upVote--;
+        FindUserById(&userList,post->author_id)->karma--;
+        printf("Vote Anda pada post [%s] berhasil diubah menjadi downvote.\n", target);
+        return;
+    }
     post->downVote++;
     FindUserById(&userList,post->author_id)->karma--;
-    printf("Anda berhasil memberikan down pada post ini");
+    printf("Anda berhasil memberikan downvote pada post [%s]\n", target);
 }
 void UNDO_VOTE_POST(char target[]){
     Post *post=findPostByIdGlobal(target);
     int retcode=unvote(currentUser->id,atoi(target+1),POST_TYPE);
     if(retcode==0){
-        printf("Anda belum memberikan vote untuk post ini.",target);
+        printf("Anda belum memberikan vote untuk post ini.");
         return;
     } 
     if(retcode==1){
@@ -63,18 +74,24 @@ void UPVOTE_COMMENT(char PostID[],int target){
         printf("Comment tidak ditemukan");
         return;
     }
-    if(!strcmp(comment->author_id,currentUser->id)){ //nanti tambahin comment->author
+    if(str_equal(comment->author_id,currentUser->id)){ 
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
-    int retcode=unvote(currentUser->id,target,COMMENT_TYPE);
+    int retcode=upvote(currentUser->id,target,COMMENT_TYPE);
     if(retcode==0){
-        printf("Anda sudah memberikan upvote pada post [%s].",target);
+        printf("Anda sudah memberikan upvote pada comment [%d].\n", target);
+        return;
+    }else if(retcode==-1){
+        comment->downVote--;
+        comment->upVote++;
+        FindUserById(&userList,comment->author_id)->karma++;
+        printf("Vote Anda pada komentar #%d berhasil diubah menjadi upvote.\n", target);
         return;
     }
     comment->upVote++;
     FindUserById(&userList,comment->author_id)->karma++;
-    printf("Anda berhasil memberikan upvote pada comment ini");
+    printf("Anda berhasil memberikan upvote pada comment #%d", target);
 }
 void DOWNVOTE_COMMENT(char PostID[],int target){
     CommentTree comment = searchbyid(findPostByIdGlobal(PostID)->root,target);
@@ -82,18 +99,24 @@ void DOWNVOTE_COMMENT(char PostID[],int target){
         printf("Comment tidak ditemukan");
         return;
     }
-    if(!strcmp(comment->author_id,currentUser->id)){ //nanti tambahin comment->author
+    if(str_equal(comment->author_id,currentUser->id)){ 
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
     int retcode=downvote(currentUser->id,target,COMMENT_TYPE);
     if(retcode==0){
-        printf("Anda sudah memberikan upvote pada post [%s].",target);
+        printf("Anda sudah memberikan downvote pada comment [%d].\n", target);
         return;
-    } 
+    } else if(retcode==-1){
+        comment->upVote--;
+        comment->downVote++;
+    FindUserById(&userList,comment->author_id)->karma--;
+        printf("Vote Anda pada komentar #%d berhasil diubah menjadi downvote.\n", target);
+        return;
+    }
     comment->downVote++;
     FindUserById(&userList,comment->author_id)->karma--;
-    printf("Anda berhasil memberikan downvote pada comment ini");
+    printf("Anda berhasil memberikan downvote pada comment #%d", target);
 }
 void UNDO_VOTE_COMMENT(char PostID[],int target){
     CommentTree comment = searchbyid(findPostByIdGlobal(PostID)->root,target);
@@ -117,27 +140,26 @@ void UNDO_VOTE_COMMENT(char PostID[],int target){
 }
 
 
-boolean upvote(char *userId, int targetId, int targetType) {
+int upvote(char *userId, int targetId, int targetType) {
     if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
     return addVote(userId, targetId, targetType, 1);
 }
 
-boolean downvote(char *userId, int targetId, int targetType) {
+int downvote(char *userId, int targetId, int targetType) {
     if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
     return addVote(userId, targetId, targetType, -1);
 }
 
-boolean unvote(char *userId, int targetId, int targetType) {
+int unvote(char *userId, int targetId, int targetType) {
     if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
-    int result = removeVote(userId, targetId, targetType);
-    return (result != 0); // Return true if a vote was actually removed
+    return removeVote(userId, targetId, targetType);
 }
 
-boolean isVoted(char *userId, int targetId, int targetType) {
-    if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
-    int vote = getUserVote(userId, targetId, targetType);
-    return (vote != -1);
-}
+// boolean isVoted(char *userId, int targetId, int targetType) {
+//     if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
+//     int vote = getUserVote(userId, targetId, targetType);
+//     return (vote != -1);
+// }
 
 void getVoteCounts(int targetId, int targetType, int *upvotes, int *downvotes) {
     if (upvotes == NULL || downvotes == NULL) return;

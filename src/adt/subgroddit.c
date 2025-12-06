@@ -1,7 +1,6 @@
 /* === Definisi penggunaan header ADT === */
 #include "subgroddit.h"
 #include "post.h"
-#include <string.h>
 
 /* === Implementasi fungsi ADT === */
 
@@ -9,8 +8,8 @@
 SubGroddit *createSubGroddit(char id[], char name[]) {
     SubGroddit *S = malloc(sizeof(SubGroddit));
 
-    strcpy(S->id, id);
-    strcpy(S->name, name);
+    str_copy(S->id, id,5);
+    str_copy(S->name, name,MAX_SUB_NAME);
 
     createListPost(&S->posts);
 

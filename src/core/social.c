@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "social.h"
-#include "adt/boolean.h"
-#include "utils/string.h"
+#include "../boolean.h"
+#include "../utils/string.h"
+#include "../adt/mesinkata.h"
 
 Graph socialGraph;
 
@@ -11,7 +12,7 @@ void InitSocialGraph(int maxUsers)
     CreateGraph(&socialGraph, maxUsers);
 }
 
-static int getUserIndexByUsername(const char *username)
+int getUserIndexByUsername(const char *username)
 {
     UserAddress p = userList.first;
     int index = 0;
@@ -28,7 +29,7 @@ static int getUserIndexByUsername(const char *username)
     return -1;
 }
 
-static int getUserIndexById(const char *userId)
+int getUserIndexById(const char *userId)
 {
     UserAddress p = userList.first;
     int index = 0;
@@ -45,7 +46,7 @@ static int getUserIndexById(const char *userId)
     return -1;
 }
 
-static const char *getUsernameByIndex(int index)
+const char *getUsernameByIndex(int index)
 {
     UserAddress p = userList.first;
     int i = 0;
@@ -203,9 +204,9 @@ void ShowFollowers(const char *username)
     int *followers = getFollowers(socialGraph, targetIdx, &count);
 
     printf("\n");
-    printf("═══════════════════════════════════\n");
+    printf("===================================\n");
     printf("Pengikut %s:\n", username);
-    printf("═══════════════════════════════════\n");
+    printf("===================================\n");
 
     if (count == 0)
     {
@@ -223,7 +224,7 @@ void ShowFollowers(const char *username)
             }
         }
     }
-    printf("═══════════════════════════════════\n\n");
+    printf("===================================\n\n");
 
     if (followers != NULL)
     {
@@ -257,9 +258,9 @@ void ShowFollowing(const char *username)
     int *following = getFollowing(socialGraph, targetIdx, &count);
 
     printf("\n");
-    printf("═══════════════════════════════════\n");
+    printf("===================================\n");
     printf("%s mengikuti:\n", username);
-    printf("═══════════════════════════════════\n");
+    printf("===================================\n");
 
     if (count == 0)
     {
@@ -277,7 +278,7 @@ void ShowFollowing(const char *username)
             }
         }
     }
-    printf("═══════════════════════════════════\n\n");
+    printf("===================================\n\n");
 
     if (following != NULL)
     {
@@ -335,99 +336,6 @@ boolean IsUserFollowing(const char *follower, const char *target)
     return isFollowing(socialGraph, followerIdx, targetIdx);
 }
 
-boolean SaveSocialData(const char *filename)
-{
-    FILE *f = fopen(filename, "w");
-    if (f == NULL)
-    {
-        return false;
-    }
-
-    fprintf(f, "user_id,following_id\n");
-
-    UserAddress p = userList.first;
-    int userIdx = 0;
-
-    while (p != NULL)
-    {
-        int count = 0;
-        int *following = getFollowing(socialGraph, userIdx, &count);
-
-        int i;
-        for (i = 0; i < count; i++)
-        {
-            const char *followingName = getUsernameByIndex(following[i]);
-            if (followingName != NULL)
-            {
-                User *followingUser = FindUserByUsername(&userList, followingName);
-                if (followingUser != NULL)
-                {
-                    fprintf(f, "%s,%s\n", p->info.id, followingUser->id);
-                }
-            }
-        }
-
-        if (following != NULL)
-        {
-            free(following);
-        }
-
-        p = p->next;
-        userIdx++;
-    }
-
-    fclose(f);
-    return true;
-}
-
-boolean LoadSocialData(const char *filename)
-{
-    FILE *f = fopen(filename, "r");
-    if (f == NULL)
-    {
-        return false;
-    }
-
-    char line[512];
-
-    if (fgets(line, sizeof(line), f) == NULL)
-    {
-        fclose(f);
-        return false;
-    }
-
-    while (fgets(line, sizeof(line), f) != NULL)
-    {
-        char userId[16];
-        char followingId[16];
-
-        if (sscanf(line, "%[^,],%s", userId, followingId) == 2)
-        {
-            int userIdx = getUserIndexById(userId);
-            int followingIdx = getUserIndexById(followingId);
-
-            if (userIdx != -1 && followingIdx != -1)
-            {
-                if (!isFollowing(socialGraph, userIdx, followingIdx))
-                {
-                    NodeGraphPtr newNode = (NodeGraphPtr)malloc(sizeof(NodeGraph));
-                    newNode->userIndex = followingIdx;
-                    newNode->next = socialGraph.adj[userIdx];
-                    socialGraph.adj[userIdx] = newNode;
-
-                    NodeGraphPtr newRevNode = (NodeGraphPtr)malloc(sizeof(NodeGraph));
-                    newRevNode->userIndex = userIdx;
-                    newRevNode->next = socialGraph.rev[followingIdx];
-                    socialGraph.rev[followingIdx] = newRevNode;
-                }
-            }
-        }
-    }
-
-    fclose(f);
-    return true;
-}
-
 void HandleFollowCommand(const char *targetUsername)
 {
     if (!isLoggedIn || currentUser == NULL)
@@ -441,7 +349,7 @@ void HandleFollowCommand(const char *targetUsername)
 
     if (success)
     {
-        printf("Anda berhasil mengikuti %s. \n", targetUsername);
+        printf("%s is now following %s.\n", currentUser->username, targetUsername);
     }
     else
     {
@@ -462,7 +370,7 @@ void HandleUnfollowCommand(const char *targetUsername)
 
     if (success)
     {
-        printf("Anda berhasil berhenti mengikuti %s.\n", targetUsername);
+        printf("%s has unfollowed %s.\n", currentUser->username, targetUsername);
     }
     else
     {

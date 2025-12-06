@@ -1,6 +1,6 @@
 #include "VoteList.h"
 #include <stdlib.h>
-#include <string.h>
+#include "../utils/string.h"
 #include <stdio.h>
 
 VoteList votelist;
@@ -15,7 +15,7 @@ int findVoteIndex(char *userId, int targetId, int targetType) {
     for (int i = 0; i < votelist.count; i++) {
         if (votelist.votes[i].targetId == targetId && 
             votelist.votes[i].targetType == targetType && 
-            strcmp(votelist.votes[i].userId, userId) == 0) {
+            str_equal(votelist.votes[i].userId, userId)) {
             return i;
         }
     }
@@ -23,20 +23,24 @@ int findVoteIndex(char *userId, int targetId, int targetType) {
     return -1;
 }
 
-boolean addVote(char *userId, int targetId, int targetType, int voteType) {
+int addVote(char *userId, int targetId, int targetType, int voteType) {
     if (userId == NULL || (voteType != -1 && voteType != 1) || (targetType != 0 && targetType != 1)) {
         return false;
     }    
     int existingIndex = findVoteIndex(userId, targetId, targetType);
     if (existingIndex != -1) {
+        if(votelist.votes[existingIndex].voteType!=voteType){
+            votelist.votes[existingIndex].voteType=voteType;
+            return -1; //return -1 kalau pilihannya berubah
+        }
         return false;
     }    
     if (votelist.count >= votelist.capacity) {
         votelist.capacity = votelist.capacity * 2;
         votelist.votes = realloc(votelist.votes, votelist.capacity * sizeof(Vote));
-        if (votelist.votes == NULL) return false;
+        if (votelist.votes == NULL) return 0;
     }    
-    strcpy(votelist.votes[votelist.count].userId, userId);
+    str_copy(votelist.votes[votelist.count].userId, userId,9);
     votelist.votes[votelist.count].targetId = targetId;
     votelist.votes[votelist.count].targetType = targetType;
     votelist.votes[votelist.count].voteType = voteType;

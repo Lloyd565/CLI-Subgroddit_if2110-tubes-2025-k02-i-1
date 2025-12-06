@@ -5,7 +5,7 @@
 
 // Simple vote record
 typedef struct {
-    char userId[50];
+    char userId[9];
     int targetId;
     int targetType; // 0 = post, 1 = comment
     int voteType; // 1 = upvote, -1 = downvote
@@ -25,7 +25,7 @@ extern VoteList votelist;
 void initVoteList();
 
 // Add or update vote
-boolean addVote(char *username, int targetId, int targetType, int voteType);
+int addVote(char *username, int targetId, int targetType, int voteType);
 
 // Remove user's vote on target
 int removeVote(char *username, int targetId, int targetType);

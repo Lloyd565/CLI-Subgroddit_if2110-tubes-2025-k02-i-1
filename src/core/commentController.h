@@ -45,7 +45,7 @@ void ShowComment(CommentTree root,int targetId);
  * @post The target comment and all its replies are permanently removed
  */
 
-void deleteComment(CommentTree root,int targetId);
+void deleteComment(CommentTree root,int targetId,char userid[]);
 //to upvote
 boolean upvoteComment(Post *post, int commentId, char *userId);
 //to downvote
@@ -54,4 +54,5 @@ boolean downvoteComment(Post *post, int commentId, char *userId);
 boolean unvoteComment(Post *post, int commentId, char *userId);
 //to check
 boolean hasUserVotedComment(int commentId, char *userId);
+int CountUserComment(char userId[]);
 #endif

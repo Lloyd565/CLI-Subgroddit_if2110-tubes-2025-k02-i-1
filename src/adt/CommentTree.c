@@ -1,6 +1,7 @@
 
 #include "CommentTree.h"
 #include "../core/user.h"
+#include "../utils/string.h"
 int globalCommentIdCounter = 1;
 
 void initGlobalCommentId() {
@@ -20,7 +21,7 @@ CommentTree CreateRoot(){
     return createTreeNode(-1,".","-");
 }
 
-CommentTree createTreeNode(int id,char content[],char author_id[]){ //nanti ganti pake string.h
+CommentTree createTreeNode(int id,char content[],char author_id[]){ 
     CommentTree pohon=(CommentTree) malloc(sizeof(tree_node));
     pohon->id=id;
     pohon->upVote=0;
@@ -28,9 +29,9 @@ CommentTree createTreeNode(int id,char content[],char author_id[]){ //nanti gant
     pohon->numChildren=0;
     pohon->parent=NULL;
     pohon->children=NULL;
-    pohon->content=malloc(strlen(content)+1);
-    strcpy(pohon->author_id, author_id);
-    strcpy(pohon->content, content);
+    pohon->content=malloc(str_len(content)+1);
+    str_copy(pohon->author_id, author_id, sizeof(pohon->author_id));
+    str_copy(pohon->content, content, str_len(content)+1);
     return pohon;
 }
 void insertNode(CommentTree parent,CommentTree node){
@@ -60,17 +61,22 @@ void showChildren(CommentTree parent){
 void ShowAllChildren(CommentTree parent, char indentation[]){
     for (int i = 0; i < parent->numChildren; i++)
     {
-        char temp[strlen(indentation)+10];
-        if(i==parent->numChildren-1){
-            printf("%s└── [%d] %s: %s\n",indentation,parent->children[i]->id,FindUserById(&userList,parent->children[i]->author_id)->username,parent->children[i]->content);
-            sprintf(temp,"%s   ",indentation);
+        char temp[str_len(indentation)+10];
+        if(i == parent->numChildren-1){
+            printf("%s+-- [%d] %s: %s (^%d)(v%d)\n", indentation, parent->children[i]->id, 
+                   FindUserById(&userList, parent->children[i]->author_id)->username, 
+                   parent->children[i]->content,parent->children[i]->upVote,parent->children[i]->downVote);
+            sprintf(temp, "%s    ", indentation);
         } else {
-            printf("%s├── [%d] %s: %s\n",indentation,parent->children[i]->id,FindUserById(&userList,parent->children[i]->author_id)->username,parent->children[i]->content);
-            sprintf(temp,"%s|  ",indentation);
+            printf("%s|-- [%d] %s: %s (^%d)(v%d)\n", indentation, parent->children[i]->id,
+                   FindUserById(&userList, parent->children[i]->author_id)->username,
+                   parent->children[i]->content,parent->children[i]->upVote,parent->children[i]->downVote);
+            sprintf(temp, "%s|   ", indentation);
         }
-        ShowAllChildren(parent->children[i],temp);
+        ShowAllChildren(parent->children[i], temp);
     }
 }
+
 CommentTree searchbyid(CommentTree root, int id) {
     if (root == NULL) return NULL;
     if (root->id == id) return root;
@@ -79,6 +85,15 @@ CommentTree searchbyid(CommentTree root, int id) {
         if (found != NULL) return found;
     }
     return NULL;
+}
+int countUserCommentInsideRoot(CommentTree root, char authorId[]) {
+    int x=0;
+    if (root == NULL) return 0;
+    if (str_equal(root->author_id,authorId) && root->id!=-1) x++;
+    for (int i = 0; i < root->numChildren; i++) {
+        x+= countUserCommentInsideRoot(root->children[i], authorId);
+    }
+    return x;
 }
 boolean delete1Children(CommentTree parent,CommentTree child){
     if(parent->numChildren==0) return false;

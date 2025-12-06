@@ -3,7 +3,6 @@
 #include "boolean.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 // Global comment ID management
 extern int globalCommentIdCounter;
@@ -169,4 +168,5 @@ boolean deleteTree(CommentTree tree);
 
 
 void ShowAllChildren(CommentTree parent, char indentation[]);
+int countUserCommentInsideRoot(CommentTree root, char authorId[]);
 #endif

@@ -1,25 +1,41 @@
 #include "postController.h"
 #include "user.h"
-extern int PostBiggestID=0;
+
+int PostBiggestID=0;
+
 void POST(){
     printf("Masukkan nama Subgroddit: ");
     char namasubgroddit[1000];
     char judul[1000];
     char konten[1000];
-    scanf("%s",namasubgroddit); //nanti ganti pake mesin kata
+    
+    ReadStringUntil(';');
+    str_copy(namasubgroddit, currentWord.TabWord, sizeof(namasubgroddit));
+    
+    SubGroddit *subgroddit=findSubGrodditByName(subgroddits,namasubgroddit);
+    if(subgroddit==NULL){
+        printf("Subgroddit %s belum ditemukan!\n", namasubgroddit);
+        printf("Gunakan perintah CREATE_SUBGRODDIT terlebih dahulu untuk membuatnya.\n");
+        return;
+    }
+    
     printf("Masukkan judul post: ");
-    scanf("%s",judul); //nanti ganti pake mesin kata
+    ReadStringUntil(';');
+    str_copy(judul, currentWord.TabWord, sizeof(judul));
+    
     printf("Masukkan konten post: ");
-    scanf("%s",konten); //nanti ganti pake mesin kata
-    SubGroddit *subgroddit=findSubGrodditByName(&subgroddits,namasubgroddit);
+    ReadStringUntil(';');
+    str_copy(konten, currentWord.TabWord, sizeof(konten));
+    
     char ini[100];
-    sprintf(ini,"P%03d",PostBiggestID); //todo: ganti dengan string.h buatan richard
+    sprintf(ini,"P%03d",PostBiggestID);
     Post *post=createPost(konten,ini,judul,currentUser->id);
     insertPost(&subgroddit->posts,post);
     PostBiggestID++;
-    post->subgroddit=&subgroddit;
+    post->subgroddit=subgroddit;
     printf("Post berhasil dibuat dengan ID: %s di Subgroddit %s\n",ini,namasubgroddit);
 }
+
 void VIEW_POST(char postID[]){
     Post *post=findPostByIdGlobal(postID);
     if(post==NULL){
@@ -28,22 +44,28 @@ void VIEW_POST(char postID[]){
         displayPost(*post);
     }
 }
+
 void DELETE_POST(char postID[]){
-    SubGrodditNode *currentNode = subgroddits.head;    
+    SubGrodditNode *currentNode = subgroddits->head;    
     while (currentNode != NULL) {
         if (currentNode->sub != NULL) {
             Post *foundPost = findPostByID(&(currentNode->sub->posts), postID);
             if (foundPost != NULL) {
-                if(strcmp(foundPost->author_id,currentUser->id)) { 
-                    printf("Anda bukan pembuat post %s! Hanya pembuat post yang dapat menghapus postingan ini",postID);
+                if(str_cmp(foundPost->author_id,currentUser->id)) { 
+                    printf("Anda bukan pembuat post [%s]!\n", postID);
+                    printf("Hanya pembuat post yang dapat menghapus postingan ini.\n");
                     return;
                 }
-                printf("Apakah Anda yakin ingin menghapus post [%s] \"%s\"? (Y/N)", postID,foundPost->title);
-                char confirm[1];
-                scanf("%s",confirm); //nanti ganti dengan mesin kata
-                if(!strcmp(confirm,"Y")){
+                printf("Apakah Anda yakin ingin menghapus post [%s] \"%s\"? (Y/N) ", postID, foundPost->title);
+                char confirm[10];
+                ReadStringUntil(';');
+                str_copy(confirm, currentWord.TabWord, sizeof(confirm));
+                
+                if(str_cmp(confirm,"Y") == 0){
                     deletePostByID(&currentNode->sub->posts,postID);
+                    printf("Post [%s] dan seluruh komentar terkait berhasil dihapus.\n", postID);
                 } else {
+                    printf("Penghapusan dibatalkan.\n");
                     return;
                 }
                 
@@ -57,7 +79,7 @@ void DELETE_POST(char postID[]){
 
 //helper
 Post *findPostByIdGlobal(char postID[]){
-    SubGrodditNode *currentNode = subgroddits.head;    
+    SubGrodditNode *currentNode = subgroddits->head;    
     while (currentNode != NULL) {
         if (currentNode->sub != NULL) {
             Post *foundPost = findPostByID(&(currentNode->sub->posts), postID);
@@ -68,4 +90,43 @@ Post *findPostByIdGlobal(char postID[]){
         currentNode = currentNode->next; 
     }
     return NULL;
+}
+
+ListPost findPostsByIdUserId(char UserID[]){
+    ListPost lp;
+    createListPost(&lp);
+    SubGrodditNode *currentNode = subgroddits->head;    
+    while (currentNode != NULL) {
+        if (currentNode->sub != NULL) {
+            PostNode *p=currentNode->sub->posts.head;
+            while (p!=NULL)
+            {
+                if(str_equal(p->post->author_id,UserID)){
+                    insertPost(&lp,p->post);
+                }
+                p=p->next;
+            }
+        }
+        currentNode = currentNode->next; 
+    }
+    return lp;
+}
+
+int CountUserPost(char userId[]){
+    SubGrodditNode *currentNode = subgroddits->head;  
+    int x=0;  
+    while (currentNode != NULL) {
+        if (currentNode->sub != NULL) {
+            PostNode *p=currentNode->sub->posts.head;
+            while (p!=NULL)
+            {
+                if(str_equal(p->post->author_id,userId)){
+                    x++;
+                }
+                p=p->next;
+            }
+        }
+        currentNode = currentNode->next; 
+    }
+    return x;
 }

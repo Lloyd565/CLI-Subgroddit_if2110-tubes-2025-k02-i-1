@@ -1,9 +1,8 @@
 /* === Definisi penggunaan header ADT === */
 #include "ListSubGroddit.h"
-#include <string.h>
 #include <stdlib.h>
 #include <stddef.h>
-
+#include "../utils/string.h"
 /* === Implementasi fungsi ADT === */
 
 // Konstruktor //
@@ -39,7 +38,7 @@ SubGroddit *findSubGrodditByName(ListSubGroddit *L, char name[]) {
     SubGrodditNode *curr = L->head;
 
     while (curr != NULL) {
-        if (strcmp(curr->sub->name, name) == 0) return curr->sub;
+        if (str_equal(curr->sub->name, name)) return curr->sub;
         curr = curr->next;
     }
     return NULL;
@@ -50,7 +49,7 @@ SubGroddit *findSubGrodditByID(ListSubGroddit *L, char id[]) {
     SubGrodditNode *curr = L->head;
 
     while (curr != NULL) {
-        if (strcmp(curr->sub->id, id) == 0) return curr->sub;
+        if (str_equal(curr->sub->id, id)) return curr->sub;
         curr = curr->next;
     }
     return NULL;
@@ -62,7 +61,7 @@ boolean deleteSubGrodditByID(ListSubGroddit *L, char id[]) {
     SubGrodditNode *prev = NULL;
 
     while (curr != NULL) {
-        if (strcmp(curr->sub->id, id) == 0) {
+        if (str_equal(curr->sub->id, id)) {
             if (prev == NULL) L->head = curr->next;
             else prev->next = curr->next;
 

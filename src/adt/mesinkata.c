@@ -1,178 +1,149 @@
 #include <stdio.h>
 #include "mesinkata.h"
+#include "mesinkarakter.h"
 
 boolean EndWord;
 Word currentWord;
 
-void IgnoreBlanks()
-{
-    /* Mengabaikan satu atau beberapa BLANK
-       I.S. : currentChar sembarang
-       F.S. : currentChar ≠ BLANK atau currentChar = MARK */
-    while (currentChar == BLANK)
-    {
-        ADV();
-    }
-}
+void IgnoreBlanks(){
+   while ((currentChar == BLANK || currentChar == '\n' || currentChar == '\t' || currentChar == '\r') && currentChar != MARK) /*mengabaikan Blank*/
+   {
+    ADV();
+   }
+   
+}   
 
-void WordEmpty() {
-    currentWord.Length = 0;
-    for (int i = 0; i < NMax; i++) {
-        currentWord.TabWord[i] = '\0';
-    }
-}
-
-void STARTWORD()
-{
-    /* I.S. : currentChar sembarang
-       F.S. : EndWord = true, dan currentChar = MARK;
-              atau EndWord = false, currentWord adalah kata yang sudah diakuisisi,
-              currentChar karakter pertama sesudah karakter terakhir kata */
+void STARTWORD(){
     START();
     IgnoreBlanks();
-    if (currentChar == MARK)
-    {
+    if(currentChar == MARK){
         EndWord = true;
-    }
-    else
-    {
+    }else{
         EndWord = false;
         CopyWord();
     }
 }
-
-void ADVWORD()
-{
-    /* I.S. : currentChar adalah karakter pertama kata yang akan diakuisisi
-       F.S. : currentWord adalah kata terakhir yang sudah diakuisisi,
-              currentChar adalah karakter pertama dari kata berikutnya, mungkin MARK
-              Jika currentChar = MARK, EndWord = true.
-       Proses : Akuisisi kata menggunakan procedure CopyWord */
+void ADVWORD(){
     IgnoreBlanks();
-    if (currentChar == MARK)
-    {
+    if(currentChar == MARK){
         EndWord = true;
-    }
-    else
-    {
-        EndWord = false;
+    }else{
         CopyWord();
         IgnoreBlanks();
     }
 }
-
-void CopyWord()
-{
-    /* Mengakuisisi kata, menyimpan dalam currentWord
-       I.S. : currentChar adalah karakter pertama dari kata
-       F.S. : currentWord berisi kata yang sudah diakuisisi;
-              currentChar = BLANK atau currentChar = MARK;
-              currentChar adalah karakter sesudah karakter terakhir yang diakuisisi.
-              Jika panjang kata melebihi CAPACITY, maka sisa kata terpotong */
-    currentWord.Length = 0;
-    while (currentChar != BLANK && currentChar != MARK)
+void CopyWord(){
+    int i = 0;
+    while ((currentChar != MARK) && (currentChar != BLANK) && (currentChar != '\n') && (currentChar != '\t') && (currentChar != '\r'))
     {
-        if (currentWord.Length < NMax)
-        { // jika lebih akan terpotong
-            currentWord.TabWord[currentWord.Length++] = currentChar;
+        if (i < NMax)
+        {
+           currentWord.TabWord[i] = currentChar;
+            i++;
+        }
+        ADV();
+    }
+    currentWord.Length = (i <= NMax) ? i : NMax;
+    currentWord.TabWord[i] = '\0';
+    
+}
+
+void STARWORD_FILE(FILE *file, char delimiter){
+    START_FILE(file);
+    if (currentChar == MARK)
+    {
+        EndWord = true;
+    }else{
+        EndWord = false;
+        CopyWord_FILE(delimiter);
+    }
+    
+}
+
+void ADVWORD_FILE(char delimiter){
+    if(currentChar == MARK){
+        EndWord = true;
+    }else{
+        EndWord = false;
+        CopyWord_FILE(delimiter);
+    }
+}
+
+void CopyWord_FILE(char delimiter){
+    int i = 0;
+    currentWord.Length = 0;
+    
+    // Check if field starts with quote
+    boolean inQuotes = false;
+    if (currentChar == '"') {
+        inQuotes = true;
+        ADV(); // Skip opening quote
+    }
+    
+    if (inQuotes) {
+        // Read quoted field
+        while (!EOP && currentChar != MARK) {
+            if (currentChar == '"') {
+                // Check for escaped quote ("")
+                ADV();
+                if (currentChar == '"') {
+                    // It's an escaped quote, add one quote to result
+                    if (i < NMax) {
+                        currentWord.TabWord[i] = '"';
+                        i++;
+                    }
+                    ADV();
+                } else {
+                    // It's the closing quote
+                    break;
+                }
+            } else {
+                // Normal character inside quotes
+                if (i < NMax) {
+                    currentWord.TabWord[i] = currentChar;
+                    i++;
+                }
+                ADV();
+            }
+        }
+        
+        // Skip delimiter after closing quote
+        if (currentChar == delimiter) {
             ADV();
         }
-        else
-            break;
-    }
-}
-
-void STARTWORDFILE(char *filename) {
-    STARTFILE(filename);
-    if (EOP) {
-        EndWord = true;
-        return;
-    }
-    
-    EndWord = false;
-    CopyWordCSV();
-}
-
-void ADVWORDFILE() {
-    if (currentChar == ';') {
-        ADVFILE();
-    }
-    
-    if (currentChar == '\n' || currentChar == EOF) {
-        EndWord = true;
-    } else {
-        EndWord = false;
-        CopyWordCSV();
-    }    
-}
-
-void CopyWordCSV() {
-    WordEmpty();
-
-    /* Field quotes: "..." */
-    if (currentChar == '"') {
-        ADVFILE(); // skip opening quote
-
-        while (currentChar != '"' &&
-               currentChar != EOF &&
-               currentWord.Length < NMax) {
-
-            currentWord.TabWord[currentWord.Length] = currentChar;
-            currentWord.Length++;
-            ADVFILE();
+        // Handle CRLF after quoted field
+        if (currentChar == '\r') {
+            ADV();
         }
-
-        currentWord.TabWord[currentWord.Length] = '\0';
-
-        if (currentChar == '"')
-            ADVFILE(); // skip closing quote
-
-        return;
-    }
-
-    /* Field tanpa quotes */
-    while (currentChar != ';' &&
-           currentChar != '\n' &&
-           currentChar != EOF &&
-           currentWord.Length < NMax) {
-
-        currentWord.TabWord[currentWord.Length] = currentChar;
-        currentWord.Length++;
-        ADVFILE();
-    }
-
-    currentWord.TabWord[currentWord.Length] = '\0';
-}
-
-void ADVLINE() {
-    while (currentChar != '\n' && currentChar != EOF) {
-        ADVFILE();
-    }
-    if (currentChar == '\n') {
-        ADVFILE();
+    } else {
+        // Read unquoted field (original logic)
+        while ((currentChar != MARK) && (currentChar != '\n') && (currentChar != '\r') && (currentChar != delimiter)) {
+            if (i < NMax) {
+                currentWord.TabWord[i] = currentChar;
+                i++;
+            }
+            ADV();
+        }
+        
+        if (currentChar == delimiter) {
+            ADV();
+        }
+        // Handle CRLF after unquoted field
+        if (currentChar == '\r') {
+            ADV();
+        }
     }
     
-    if (currentChar != EOF) {
-        EndWord = false;
-        CopyWordCSV();
-    } else {
-        EndWord = true;
-        EOP = true;
-    }
+    currentWord.Length = (i <= NMax) ? i : NMax;
+    currentWord.TabWord[i] = '\0';
 }
 
-void CLOSEWORDFILE() {
-    CLOSEFILE();
-}
+/* Helpers */
 
-/* utils */
-
-/* Mengecek apakah dua Word sama persis */
 boolean isWordEqual(Word w1, Word w2) {
     if (w1.Length != w2.Length) return false;
-
-    int i;
-    for (i = 0; i < w1.Length; i++) {
+    
+    for (int i = 0; i < w1.Length; i++) {
         if (w1.TabWord[i] != w2.TabWord[i]) {
             return false;
         }
@@ -180,7 +151,6 @@ boolean isWordEqual(Word w1, Word w2) {
     return true;
 }
 
-/* Konversi Word ke C-string biasa (null-terminated) */
 void WordToString(Word w, char *str) {
     int i;
     for (i = 0; i < w.Length; i++) {
@@ -189,7 +159,6 @@ void WordToString(Word w, char *str) {
     str[w.Length] = '\0';
 }
 
-/* Konversi Word yang berisi digit ke integer (tanpa string.h / atoi) */
 int WordToInt(Word w) {
     int sign = 1;
     int i = 0;
@@ -203,8 +172,6 @@ int WordToInt(Word w) {
     for (; i < w.Length; i++) {
         char c = w.TabWord[i];
         if (c < '0' || c > '9') {
-            /* kalau ketemu non-digit, kamu bebas mau return 0 / stop.
-               Untuk simple: kembalikan 0. */
             return 0;
         }
         value = value * 10 + (c - '0');
@@ -213,7 +180,6 @@ int WordToInt(Word w) {
     return sign * value;
 }
 
-/* Konversi C-string ke Word */
 Word StringToWord(char *str) {
     Word w;
     int i = 0;
@@ -223,6 +189,67 @@ Word StringToWord(char *str) {
         i++;
     }
     w.Length = i;
+    w.TabWord[i] = '\0';
 
     return w;
+}
+
+void ReadStringUntil(char delimiter) {
+    START();
+    int i = 0;
+    currentWord.Length = 0;
+    
+    while (currentChar != delimiter && currentChar != MARK && !EOP) {
+        if (i < NMax) {
+            currentWord.TabWord[i] = currentChar;
+            i++;
+        }
+        ADV();
+    }
+
+    if (currentChar == delimiter) {
+        ADV();
+    }
+    
+    currentWord.Length = i;
+    currentWord.TabWord[i] = '\0';
+
+    int start = 0;
+    while (start < i && (currentWord.TabWord[start] == ' ' || 
+                         currentWord.TabWord[start] == '\t' || 
+                         currentWord.TabWord[start] == '\n' ||
+                         currentWord.TabWord[start] == '\r')) {
+        start++;
+    }
+
+    int end = i - 1;
+    while (end >= start && (currentWord.TabWord[end] == ' ' || 
+                            currentWord.TabWord[end] == '\t' || 
+                            currentWord.TabWord[end] == '\n' ||
+                            currentWord.TabWord[end] == '\r')) {
+        end--;
+    }
+
+    if (start > 0 || end < i - 1) {
+        int newLen = 0;
+        for (int j = start; j <= end; j++) {
+            currentWord.TabWord[newLen++] = currentWord.TabWord[j];
+        }
+        currentWord.Length = newLen;
+        currentWord.TabWord[newLen] = '\0';
+    }
+}
+
+void ReadCommandWord(Word *cmd, int *argc, Word argv[], int maxArgs) {
+    STARTWORD();
+    *cmd = currentWord;
+    *argc = 0;
+    
+    while (!EndWord && *argc < maxArgs) {
+        ADVWORD();
+        if (!EndWord && currentWord.Length > 0) {
+            argv[*argc] = currentWord;
+            (*argc)++;
+        }
+    }
 }
