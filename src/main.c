@@ -2,23 +2,23 @@
 #include <string.h>
 #include <stdlib.h>
 #include "main.h"
+#include "creativity/interface.h"
 
 int main()
 {
-    // Initialize system
     initializeSystem();
 
-    // Show welcome message and do initial load
+    theme_intro_sequence();
     performInitialLoad();
 
-    // Main command loop
     Word cmd;
     Word argv[MAX_COMMAND_ARGS];
     int argc;
 
     while (1)
     {
-        printf("\n>> ");
+        printf("\n");
+        theme_print_prompt_prefix();
         ReadCommandWord(&cmd, &argc, argv, MAX_COMMAND_ARGS);
 
         if (cmd.Length == 0)
@@ -28,17 +28,21 @@ int main()
             continue;
         }
 
-        // Process commands
+
         if (isWordEqual(cmd, StringToWord("QUIT")))
         {
-            printf("Anda telah keluar dari program Groddit.\n");
+            theme_print_info("Anda telah keluar dari Groddit. Sampai jumpa, minion!");
             break;
         }
         else if (isWordEqual(cmd, StringToWord("REGISTER")))
         {
             if (isLoggedIn)
             {
-                printf("Anda tidak dapat melakukan registrasi karena telah login sebagai %s\n", currentUser->username);
+                char buf[256];
+                snprintf(buf, sizeof(buf),
+                         "Anda tidak dapat melakukan registrasi karena telah login sebagai %s.",
+                         currentUser->username);
+                theme_print_error(buf);
             }
             else
             {
@@ -46,6 +50,7 @@ int main()
                 char password[MAX_PASSWORD_INPUT_LEN + 1];
                 char errorMsg[500];
 
+                theme_print_section("Registrasi Akun Baru");
                 printf("Masukkan username: ");
                 ReadStringUntil(';');
                 WordToString(currentWord, username);
@@ -56,11 +61,15 @@ int main()
 
                 if (RegisterUser(&userList, username, password, errorMsg, sizeof(errorMsg)))
                 {
-                    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", username);
+                    char buf[400];
+                    snprintf(buf, sizeof(buf),
+                             "Akun dengan username %s berhasil didaftarkan! Gunakan perintah LOGIN untuk mengakses Groddit.",
+                             username);
+                    theme_print_success(buf);
                 }
                 else
                 {
-                    printf("%s\n", errorMsg);
+                    theme_print_error(errorMsg);
                 }
             }
         }
@@ -68,7 +77,10 @@ int main()
         {
             if (isLoggedIn)
             {
-                printf("Anda sudah login sebagai %s\n", currentUser->username);
+                char buf[256];
+                snprintf(buf, sizeof(buf),
+                         "Anda sudah login sebagai %s.", currentUser->username);
+                theme_print_info(buf);
             }
             else
             {
@@ -76,6 +88,7 @@ int main()
                 char password[MAX_PASSWORD_INPUT_LEN + 1];
                 char errorMsg[500];
 
+                theme_print_section("Login ke Groddit");
                 printf("Masukkan username: ");
                 ReadStringUntil(';');
                 WordToString(currentWord, username);
@@ -86,12 +99,12 @@ int main()
 
                 if (LoginUser(&userList, username, password, errorMsg, sizeof(errorMsg)))
                 {
-                    printf("Login berhasil, selamat datang di Groddit!\n");
+                    theme_print_success("Login berhasil, selamat datang di Groddit Pisang!");
                     showMainMenu();
                 }
                 else
                 {
-                    printf("%s\n", errorMsg);
+                    theme_print_error(errorMsg);
                 }
             }
         }
@@ -99,30 +112,32 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 LogoutUser();
-                printf("Anda berhasil logout. Sampai jumpa di pertemuan berikutnya!\n");
+                theme_print_info("Anda berhasil logout. Sampai jumpa di pertemuan berikutnya!");
             }
         }
         else if (isWordEqual(cmd, StringToWord("PROFILE")))
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: PROFILE <username>;\n");
+                    theme_print_error("Gunakan: PROFILE <username>;");
                 }
                 else
                 {
                     char uname[MAX_USERNAME_LEN + 1];
                     WordToString(argv[0], uname);
+
+                    theme_print_section("Profil Pengguna");
                     ShowUserProfile(&userList, currentUser->username, uname);
                 }
             }
@@ -131,10 +146,11 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
+                theme_print_section("Mode Pisang: Buat Post Baru");
                 if (currentChar == ';')
                     ADV();
                 POST();
@@ -144,18 +160,20 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: VIEW_POST <post_id>;\n");
+                    theme_print_error("Gunakan: VIEW_POST <post_id>;");
                 }
                 else
                 {
                     char postId[64];
                     WordToString(argv[0], postId);
+
+                    theme_print_section("Detail Post");
                     VIEW_POST(postId);
                 }
             }
@@ -164,18 +182,20 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: DELETE_POST <post_id>;");
+                    theme_print_error("Gunakan: DELETE_POST <post_id>;");
                 }
                 else
                 {
                     char postId[64];
                     WordToString(argv[0], postId);
+
+                    theme_print_section("Hapus Post");
                     DELETE_POST(postId);
                 }
             }
@@ -184,18 +204,20 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: CREATE_SUBGRODDIT <nama_subgroddit>;\n");
+                    theme_print_error("Gunakan: CREATE_SUBGRODDIT <nama_subgroddit>;");
                 }
                 else
                 {
                     char subName[MAX_SUB_NAME];
                     WordToString(argv[0], subName);
+
+                    theme_print_section("Buat Subgroddit Baru");
                     CREATE_SUBGRODDIT(subName);
                 }
             }
@@ -204,14 +226,14 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 3)
                 {
-                    printf("Gunakan: VIEW_SUBGRODDIT <name> <mode> <order>\n");
-                    printf("Mode: HOT atau NEW\n");
+                    theme_print_error("Gunakan: VIEW_SUBGRODDIT <name> <mode> <order>");
+                    printf("Mode : HOT atau NEW\n");
                     printf("Order: INCR atau DECR\n");
                 }
                 else
@@ -224,6 +246,7 @@ int main()
                     WordToString(argv[1], mode);
                     WordToString(argv[2], order);
 
+                    theme_print_section("Lihat Subgroddit");
                     VIEW_SUBGRODDIT(name, mode, order);
                 }
             }
@@ -232,14 +255,14 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 2)
                 {
-                    printf("Gunakan: COMMENT <post_id> <comment_id>\n");
-                    printf("Gunakan -1 untuk komentar baru pada post\n");
+                    theme_print_error("Gunakan: COMMENT <post_id> <comment_id>");
+                    printf("Gunakan -1 untuk komentar baru pada post.\n");
                 }
                 else
                 {
@@ -248,6 +271,8 @@ int main()
 
                     WordToString(argv[0], postId);
                     commentId = WordToInt(argv[1]);
+
+                    theme_print_section("Komentar / Reply");
                     COMMENT(postId, commentId);
                 }
             }
@@ -256,13 +281,13 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 2)
                 {
-                    printf("Gunakan: DELETE_COMMENT <post_id> <comment_id>\n");
+                    theme_print_error("Gunakan: DELETE_COMMENT <post_id> <comment_id>");
                 }
                 else
                 {
@@ -271,6 +296,8 @@ int main()
 
                     WordToString(argv[0], postId);
                     commentId = WordToInt(argv[1]);
+
+                    theme_print_section("Hapus Komentar");
                     DELETE_COMMENT(postId, commentId);
                 }
             }
@@ -279,18 +306,20 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: UPVOTE_POST <post_id>;\n");
+                    theme_print_error("Gunakan: UPVOTE_POST <post_id>;");
                 }
                 else
                 {
                     char postId[10];
                     WordToString(argv[0], postId);
+
+                    theme_print_section("Upvote Post");
                     UPVOTE_POST(postId);
                 }
             }
@@ -299,18 +328,20 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: DOWNVOTE_POST <post_id>\n");
+                    theme_print_error("Gunakan: DOWNVOTE_POST <post_id>");
                 }
                 else
                 {
                     char postId[10];
                     WordToString(argv[0], postId);
+
+                    theme_print_section("Downvote Post");
                     DOWNVOTE_POST(postId);
                 }
             }
@@ -319,18 +350,20 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: UNDO_VOTE_POST <post_id>\n");
+                    theme_print_error("Gunakan: UNDO_VOTE_POST <post_id>");
                 }
                 else
                 {
                     char postId[10];
                     WordToString(argv[0], postId);
+
+                    theme_print_section("Batalkan Vote Post");
                     UNDO_VOTE_POST(postId);
                 }
             }
@@ -339,13 +372,13 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 2)
                 {
-                    printf("Gunakan: UPVOTE_COMMENT <post_id> <comment_id>\n");
+                    theme_print_error("Gunakan: UPVOTE_COMMENT <post_id> <comment_id>");
                 }
                 else
                 {
@@ -354,6 +387,8 @@ int main()
 
                     WordToString(argv[0], postId);
                     commentId = WordToInt(argv[1]);
+
+                    theme_print_section("Upvote Komentar");
                     UPVOTE_COMMENT(postId, commentId);
                 }
             }
@@ -362,13 +397,13 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 2)
                 {
-                    printf("Gunakan: DOWNVOTE_COMMENT <post_id> <comment_id>\n");
+                    theme_print_error("Gunakan: DOWNVOTE_COMMENT <post_id> <comment_id>");
                 }
                 else
                 {
@@ -377,6 +412,8 @@ int main()
 
                     WordToString(argv[0], postId);
                     commentId = WordToInt(argv[1]);
+
+                    theme_print_section("Downvote Komentar");
                     DOWNVOTE_COMMENT(postId, commentId);
                 }
             }
@@ -385,13 +422,13 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 2)
                 {
-                    printf("Gunakan: UNDO_VOTE_COMMENT <post_id> <comment_id>\n");
+                    theme_print_error("Gunakan: UNDO_VOTE_COMMENT <post_id> <comment_id>");
                 }
                 else
                 {
@@ -400,6 +437,8 @@ int main()
 
                     WordToString(argv[0], postId);
                     commentId = WordToInt(argv[1]);
+
+                    theme_print_section("Batalkan Vote Komentar");
                     UNDO_VOTE_COMMENT(postId, commentId);
                 }
             }
@@ -408,26 +447,32 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: FOLLOW <username>\n");
+                    theme_print_error("Gunakan: FOLLOW <username>");
                 }
                 else
                 {
                     char username[MAX_USERNAME_LEN + 1];
-                    WordToString(argv[0], username);
                     char errorMsg[500];
+
+                    WordToString(argv[0], username);
+
+                    theme_print_section("Ikuti Pengguna");
                     if (FollowUser(currentUser->username, username, errorMsg, sizeof(errorMsg)))
                     {
-                        printf("Anda berhasil mengikuti %s.\n", username);
+                        char buf[256];
+                        snprintf(buf, sizeof(buf),
+                                 "Anda berhasil mengikuti %s.", username);
+                        theme_print_success(buf);
                     }
                     else
                     {
-                        printf("%s\n", errorMsg);
+                        theme_print_error(errorMsg);
                     }
                 }
             }
@@ -436,26 +481,32 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 if (argc < 1)
                 {
-                    printf("Gunakan: UNFOLLOW <username>\n");
+                    theme_print_error("Gunakan: UNFOLLOW <username>");
                 }
                 else
                 {
                     char username[MAX_USERNAME_LEN + 1];
-                    WordToString(argv[0], username);
                     char errorMsg[500];
+
+                    WordToString(argv[0], username);
+
+                    theme_print_section("Berhenti Mengikuti Pengguna");
                     if (UnfollowUser(currentUser->username, username, errorMsg, sizeof(errorMsg)))
                     {
-                        printf("Anda berhasil berhenti mengikuti %s.\n", username);
+                        char buf[256];
+                        snprintf(buf, sizeof(buf),
+                                 "Anda berhasil berhenti mengikuti %s.", username);
+                        theme_print_success(buf);
                     }
                     else
                     {
-                        printf("%s\n", errorMsg);
+                        theme_print_error(errorMsg);
                     }
                 }
             }
@@ -464,11 +515,12 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 char username[MAX_USERNAME_LEN + 1];
+
                 if (argc < 1)
                 {
                     str_copy(username, currentUser->username, sizeof(username));
@@ -477,6 +529,8 @@ int main()
                 {
                     WordToString(argv[0], username);
                 }
+
+                theme_print_section("Daftar Pengikut");
                 ShowFollowers(username);
             }
         }
@@ -484,11 +538,12 @@ int main()
         {
             if (!isLoggedIn)
             {
-                printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+                theme_print_error("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.");
             }
             else
             {
                 char username[MAX_USERNAME_LEN + 1];
+
                 if (argc < 1)
                 {
                     str_copy(username, currentUser->username, sizeof(username));
@@ -497,6 +552,8 @@ int main()
                 {
                     WordToString(argv[0], username);
                 }
+
+                theme_print_section("Daftar yang Diikuti");
                 ShowFollowing(username);
             }
         }
@@ -506,74 +563,64 @@ int main()
         }
         else if (isWordEqual(cmd, StringToWord("LOAD")))
         {
+            theme_print_section("Muat Data dari Folder");
             LOAD(&userList, subgroddits, currentUser);
         }
         else if (isWordEqual(cmd, StringToWord("SAVE")))
         {
             char folder[256] = {0};
+
             if (argc >= 1)
             {
                 WordToString(argv[0], folder);
+                theme_print_section("Simpan Data ke Folder");
                 SAVE(&userList, subgroddits, currentUser, folder);
             }
             else
             {
+                theme_print_section("Simpan Data");
                 SAVE(&userList, subgroddits, currentUser, NULL);
             }
-        }
-        else if (cmd.Length == 0)
-        {
-            // Empty command, continue
-            continue;
+
+            theme_print_success("Data berhasil disimpan.");
         }
         else
         {
-            printf("Perintah '%s' tidak dikenal. Silakan coba lagi.\n", cmd.TabWord);
+            char buf[256];
+            snprintf(buf, sizeof(buf),
+                     "Perintah '%s' tidak dikenal. Coba HELP; untuk melihat daftar perintah.",
+                     cmd.TabWord);
+            theme_print_error(buf);
         }
     }
 
     return 0;
 }
 
+
 void initializeSystem()
 {
-    // Initialize user list
     CreateEmptyUserList(&userList);
-
-    // Initialize login state
     isLoggedIn = 0;
     currentUser = NULL;
-
-    // Initialize password hashing (default disabled)
     DisablePasswordHashing();
-
-    // Initialize social graph (assuming max 1000 users)
     InitSocialGraph(1000);
-
-    // Initialize subgroddit list
     subgroddits = createListSubGroddit();
-
-    // Initialize vote list
     initVoteList();
-
-    // Initialize global comment ID counter
     initGlobalCommentId();
-
-    // Initialize global ID counters
     PostBiggestID = 0;
     SubGrodditBiggestID = 0;
 }
+
+
 void showWelcomeMessage()
 {
-    printf("=================================\n");
-    printf("    Selamat datang di Groddit!   \n");
-    printf("=================================\n");
-    printf("Silakan gunakan perintah berikut:\n");
-    printf("- REGISTER: Daftar akun baru\n");
-    printf("- LOGIN: Masuk ke akun\n");
-    printf("- LOAD: Muat folder\n");
-    printf("- QUIT: Keluar dari program\n");
-    printf("=================================\n");
+    theme_print_section("Selamat Datang di Groddit Pisang");
+    theme_print_info("Gunakan perintah berikut setelah login:");
+    printf("- REGISTER; : Daftar akun baru\n");
+    printf("- LOGIN;    : Masuk ke akun\n");
+    printf("- LOAD;     : Muat folder konfigurasi lain\n");
+    printf("- QUIT;     : Keluar dari program\n");
 }
 
 void performInitialLoad()
@@ -583,12 +630,15 @@ void performInitialLoad()
     
     while (!folderValid) {
         printf("\n");
-        printf("Masukkan folder konfigurasi untuk dimuat: ");
+        theme_print_info("Masukkan folder konfigurasi untuk dimuat;");
+        printf("Folder: ");
         ReadStringUntil(';');
         WordToString(currentWord, folder);
         
         if (FolderExists(folder)) {
             folderValid = true;
+
+            theme_banana_loading("Memuat data Groddit", 10);
             
             LoadUser(&userList, folder);
             LoadSubgroddit(subgroddits, folder);
@@ -597,66 +647,70 @@ void performInitialLoad()
             LoadSocial(folder);
             LoadVoting(folder);
             
-            printf("File konfigurasi berhasil dimuat!\n");
+            theme_print_success("File konfigurasi berhasil dimuat!");
             printf("\n");
             showWelcomeMessage();
         } else {
-            printf("Tidak ada folder yang dimaksud!\n");
-            printf("Silakan coba lagi.\n");
+            theme_print_error("Tidak ada folder yang dimaksud! Silakan coba lagi.");
         }
     }
 }
 
-// this is placeholder, nanti ganti pake mesin kata
-
 void showMainMenu()
 {
-    printf("=================================\n");
-    printf("Selamat datang, %s!\n", currentUser->username);
-    showHelp();
+    clear_screen();
+    theme_print_section("Dashboard Minion");
+
+    theme_print_info("Pengguna aktif:");
+    set_style(STYLE_BOLD);
+    set_color(COLOR_BRIGHT_YELLOW);
+    printf(" %s\n", currentUser->username);
+    reset_style();
+    reset_color();
+
+    printf("\nGunakan HELP; untuk melihat daftar perintah.\n");
 }
 
 void showHelp()
 {
+    printf("\n");
+    theme_print_section("Daftar Perintah Groddit");
 
-    printf("\n==============================================\n");
-    printf("Daftar Perintah:\n");
-    printf("==============================================\n");
     printf("LOGOUT               : Keluar dari akun\n");
     printf("PROFILE [username]   : Lihat profil pengguna\n");
 
-    printf("\nPost:\n");
+    theme_print_section("Post");
     printf("POST                  : Buat post baru\n");
     printf("VIEW_POST [id]        : Lihat detail post\n");
     printf("DELETE_POST [id]      : Hapus post\n");
 
-    printf("\nSubgroddit:\n");
-    printf("CREATE_SUBGRODDIT [name] : Buat subgroddit baru\n");
-    printf("VIEW_SUBGRODDIT [name] [mode] [order] : Lihat subgroddit\n");
+    theme_print_section("Subgroddit");
+    printf("CREATE_SUBGRODDIT [name]                    : Buat subgroddit baru\n");
+    printf("VIEW_SUBGRODDIT [name] [mode] [order]       : Lihat subgroddit\n");
 
-    printf("\nComment:\n");
-    printf("COMMENT [post_id] [comment_id] : Buat komentar\n");
-    printf("DELETE_COMMENT [post_id] [comment_id] : Hapus komentar\n");
+    theme_print_section("Comment");
+    printf("COMMENT [post_id] [comment_id]              : Buat komentar (komentar baru: comment_id = -1)\n");
+    printf("DELETE_COMMENT [post_id] [comment_id]       : Hapus komentar\n");
 
-    printf("\nVoting:\n");
-    printf("UPVOTE_POST [id]      : Upvote post\n");
-    printf("DOWNVOTE_POST [id]    : Downvote post\n");
-    printf("UNDO_VOTE_POST [id]   : Batalkan vote post\n");
-    printf("UPVOTE_COMMENT [post_id] [comment_id] : Upvote komentar\n");
-    printf("DOWNVOTE_COMMENT [post_id] [comment_id] : Downvote komentar\n");
-    printf("UNDO_VOTE_COMMENT [post_id] [comment_id] : Batalkan vote komentar\n");
+    theme_print_section("Voting");
+    printf("UPVOTE_POST [id]                            : Upvote post\n");
+    printf("DOWNVOTE_POST [id]                          : Downvote post\n");
+    printf("UNDO_VOTE_POST [id]                         : Batalkan vote post\n");
+    printf("UPVOTE_COMMENT [post_id] [comment_id]       : Upvote komentar\n");
+    printf("DOWNVOTE_COMMENT [post_id] [comment_id]     : Downvote komentar\n");
+    printf("UNDO_VOTE_COMMENT [post_id] [comment_id]    : Batalkan vote komentar\n");
 
-    printf("\nSocial:\n");
-    printf("FOLLOW [username]     : Ikuti pengguna\n");
-    printf("UNFOLLOW [username]   : Berhenti mengikuti\n");
-    printf("FOLLOWERS [username]  : Lihat pengikut\n");
-    printf("FOLLOWING [username]  : Lihat yang diikuti\n");
+    theme_print_section("Social");
+    printf("FOLLOW [username]                           : Ikuti pengguna\n");
+    printf("UNFOLLOW [username]                         : Berhenti mengikuti pengguna\n");
+    printf("FOLLOWERS [username]                        : Lihat pengikut\n");
+    printf("FOLLOWING [username]                        : Lihat yang diikuti\n");
 
-    printf("\nSave:\n");
-    printf("SAVE                  : Simpan data\n");
+    theme_print_section("Save / Load");
+    printf("LOAD [folder]                               : Muat data dari folder\n");
+    printf("SAVE [folder]                               : Simpan data ke folder\n");
 
-    printf("\nQUIT : Keluar dari program\n");
-    printf("HELP : Tampilkan bantuan\n");
-
-    printf("==============================================\n");
+    theme_print_section("Lainnya");
+    printf("QUIT                                        : Keluar dari program\n");
+    printf("HELP                                        : Tampilkan bantuan ini\n");
 }
