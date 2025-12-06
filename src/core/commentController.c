@@ -1,6 +1,7 @@
 #include "commentController.h"
 #include "postController.h"
 #include "user.h"
+#include "ContentModeration.h"
 #include "../utils/string.h"
 void COMMENT(char postID[],int commentID){
     Post *post=findPostByIdGlobal(postID);
@@ -8,6 +9,11 @@ void COMMENT(char postID[],int commentID){
     char konten[100];
     ReadStringUntil(';');
     str_copy(konten, currentWord.TabWord, sizeof(konten));
+    char *bad=CheckBanWord(konten);
+    if(bad!=NULL) {
+        printf("Komentar gagal dibuat karena mengandung kata terlarang: %s\n",bad);
+        return;
+    }
     postComment(post->root,commentID,konten);
 }
 void DELETE_COMMENT(char postID[], int commentID){

@@ -645,7 +645,7 @@ void performInitialLoad()
             LoadComment(subgroddits, folder);
             LoadSocial(folder);
             LoadVoting(folder);
-            
+            createBanWordList(folder);
             theme_print_success("File konfigurasi berhasil dimuat!");
             printf("\n");
             showWelcomeMessage();
