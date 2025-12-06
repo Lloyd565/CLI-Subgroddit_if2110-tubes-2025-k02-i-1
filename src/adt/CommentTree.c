@@ -62,16 +62,21 @@ void ShowAllChildren(CommentTree parent, char indentation[]){
     for (int i = 0; i < parent->numChildren; i++)
     {
         char temp[str_len(indentation)+10];
-        if(i==parent->numChildren-1){
-            printf("%s└── [%d] %s: %s\n",indentation,parent->children[i]->id,FindUserById(&userList,parent->children[i]->author_id)->username,parent->children[i]->content);
-            sprintf(temp,"%s   ",indentation);
+        if(i == parent->numChildren-1){
+            printf("%s+-- [%d] %s: %s\n", indentation, parent->children[i]->id, 
+                   FindUserById(&userList, parent->children[i]->author_id)->username, 
+                   parent->children[i]->content);
+            sprintf(temp, "%s    ", indentation);
         } else {
-            printf("%s├── [%d] %s: %s\n",indentation,parent->children[i]->id,FindUserById(&userList,parent->children[i]->author_id)->username,parent->children[i]->content);
-            sprintf(temp,"%s|  ",indentation);
+            printf("%s|-- [%d] %s: %s\n", indentation, parent->children[i]->id,
+                   FindUserById(&userList, parent->children[i]->author_id)->username,
+                   parent->children[i]->content);
+            sprintf(temp, "%s|   ", indentation);
         }
-        ShowAllChildren(parent->children[i],temp);
+        ShowAllChildren(parent->children[i], temp);
     }
 }
+
 CommentTree searchbyid(CommentTree root, int id) {
     if (root == NULL) return NULL;
     if (root->id == id) return root;
