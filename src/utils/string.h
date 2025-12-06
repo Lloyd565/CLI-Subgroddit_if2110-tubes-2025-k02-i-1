@@ -23,4 +23,7 @@ void StrConcat(char *dest, const char *src);
 /* konversi string ke integer */
 int str_atoi(const char *str);
 
+/* Membandingkan dua string string, return 0 jika sama */
+int str_cmp(const char *s1, const char *s2);
+
 #endif

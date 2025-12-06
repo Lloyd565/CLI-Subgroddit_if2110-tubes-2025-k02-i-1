@@ -14,7 +14,7 @@ void POST(){
     
     SubGroddit *subgroddit=findSubGrodditByName(subgroddits,namasubgroddit);
     if(subgroddit==NULL){
-        printf("Subgroddit %s tidak ditemukan!\n", namasubgroddit);
+        printf("Subgroddit %s belum ditemukan!\n", namasubgroddit);
         printf("Gunakan perintah CREATE_SUBGRODDIT terlebih dahulu untuk membuatnya.\n");
         return;
     }
@@ -51,31 +51,22 @@ void DELETE_POST(char postID[]){
         if (currentNode->sub != NULL) {
             Post *foundPost = findPostByID(&(currentNode->sub->posts), postID);
             if (foundPost != NULL) {
-                // Cek apakah user adalah pembuat post
-                if(strcmp(foundPost->author_id,currentUser->id) != 0) { 
-                    printf("Anda bukan pembuat post %s! Hanya pembuat post yang dapat menghapus postingan ini.\n",postID);
+                if(str_cmp(foundPost->author_id,currentUser->id)) { 
+                    printf("Anda bukan pembuat post [%s]!\n", postID);
+                    printf("Hanya pembuat post yang dapat menghapus postingan ini.\n");
                     return;
                 }
-                
-                // Konfirmasi penghapusan
                 printf("Apakah Anda yakin ingin menghapus post [%s] \"%s\"? (Y/N) ", postID, foundPost->title);
                 char confirm[10];
                 ReadStringUntil(';');
                 str_copy(confirm, currentWord.TabWord, sizeof(confirm));
                 
-                if(strcmp(confirm,"Y") == 0 || strcmp(confirm,"y") == 0){
-                    // Simpan info post sebelum dihapus untuk pesan konfirmasi
-                    char postTitle[256];
-                    str_copy(postTitle, foundPost->title, sizeof(postTitle));
-                    
-                    // Hapus post
-                    if(deletePostByID(&currentNode->sub->posts,postID)) {
-                        printf("\nPost [%s] \"%s\" berhasil dihapus.\n", postID, postTitle);
-                    } else {
-                        printf("\nGagal menghapus post. Terjadi kesalahan sistem.\n");
-                    }
+                if(str_cmp(confirm,"Y") == 0){
+                    deletePostByID(&currentNode->sub->posts,postID);
+                    printf("Post [%s] dan seluruh komentar terkait berhasil dihapus.\n", postID);
                 } else {
-                    printf("\nPenghapusan post dibatalkan.\n");
+                    printf("Penghapusan dibatalkan.\n");
+                    return;
                 }
                 
                 return; 

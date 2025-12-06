@@ -3,51 +3,26 @@
 
 char currentChar;
 boolean EOP;
-InputMode inputMode = MODE_STDIN;
-FILE *pita = NULL;
+FILE *pita;
+static int retval;
 
-void START() {
-    inputMode = MODE_STDIN;
-    pita = stdin;
-    currentChar = fgetc(pita);
-    EOP = (currentChar == MARK);
+void START(){
+    pita = stdin; /*gunakan input lewat terminal*/
+    ADV();  /*baca karakter pertama*/
 }
 
-void ADV() {
-    currentChar = fgetc(pita);
-    EOP = (currentChar == MARK);
-}
-
-/* FILE */
-
-void STARTFILE(char *filename) {
-    inputMode = MODE_FILE;
-    pita = fopen(filename, "r");
-
-    if (pita == NULL) {
-        currentChar = EOF;
+void ADV(){
+    retval = fscanf(pita, "%c", &currentChar); /*membaca satu karakter*/
+    if (retval == EOF)
+    {   
         EOP = true;
-        return;
-    }
-
-    currentChar = fgetc(pita);
-    EOP = (currentChar == EOF);
-}
-
-void ADVFILE() {
-    if (pita == NULL) return;
-
-    currentChar = fgetc(pita);
-    if (currentChar == EOF) {
-        EOP = true;
-    } else {
-        EOP = false;
+        currentChar = MARK;
+    }else{
+            EOP = (currentChar == MARK);
     }
 }
 
-void CLOSEFILE() {
-    if (pita != NULL && pita != stdin) {
-        fclose(pita);
-    }
-    pita = NULL;
+void START_FILE(FILE *file){
+    pita = file; //membaca lewat file
+    ADV();
 }

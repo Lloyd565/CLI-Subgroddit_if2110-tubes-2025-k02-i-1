@@ -27,7 +27,7 @@ void showMainMenu();
 void showHelp();
 void initializeSystem();
 
-
 void showWelcomeMessage();
+void performInitialLoad();
 
 #endif
