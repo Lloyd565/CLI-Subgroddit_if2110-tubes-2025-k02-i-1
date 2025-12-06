@@ -29,9 +29,9 @@ CommentTree createTreeNode(int id,char content[],char author_id[]){
     pohon->numChildren=0;
     pohon->parent=NULL;
     pohon->children=NULL;
-    pohon->content=malloc(strlen(content)+1);
-    strcpy(pohon->author_id, author_id);
-    strcpy(pohon->content, content);
+    pohon->content=malloc(str_len(content)+1);
+    str_copy(pohon->author_id, author_id,9);
+    str_copy(pohon->content, content,9);
     return pohon;
 }
 

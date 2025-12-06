@@ -1,7 +1,6 @@
 /* === Definisi penggunaan header ADT === */
 #include "ListPost.h"
 #include "post.h"
-#include <string.h>
 #include <stdlib.h>
 
 /* === Implementasi fungsi ADT === */
@@ -42,7 +41,7 @@ boolean deletePostByID(ListPost *L, char id[]) {
     PostNode *prev = NULL;
 
     while (curr != NULL) {
-        if (strcmp(curr->post->id, id) == 0) {
+        if (str_equal(curr->post->id, id)) {
             if (prev == NULL) L->head = curr->next;
             else prev->next = curr->next;
             deletePost(curr->post);
@@ -61,7 +60,7 @@ Post *findPostByID(ListPost *L, char id[]) {
     PostNode *curr = L->head;
 
     while (curr != NULL) {
-        if (strcmp(curr->post->id, id) == 0) return curr->post;
+        if (str_equal(curr->post->id, id)) return curr->post;
         curr = curr->next;
     }
     return NULL;
@@ -88,15 +87,21 @@ static PostNode *mergeNew(PostNode *a, PostNode *b, boolean is_incr) {
     if (!a) return b;
     if (!b) return a;
 
-    int cmp = strcmp(a->post->id, b->post->id);
+    int cmp = 0;
+    for (int i = 0; i < 22; i++) {
+        if (a->post->created_at[i] != b->post->created_at[i]) {
+            cmp = a->post->created_at[i] - b->post->created_at[i];
+            break;
+        }
+    }
     boolean cond = is_incr ? cmp <= 0 : cmp >= 0;
 
     if (cond) {
-        a->next = mergeHot(a->next, b, is_incr);
+        a->next = mergeNew(a->next, b, is_incr);
         return a;
     }
     else {
-        b->next = mergeHot(a, b->next, is_incr);
+        b->next = mergeNew(a, b->next, is_incr);
         return b;
     }
 }
