@@ -25,7 +25,7 @@ extern VoteList votelist;
 void initVoteList();
 
 // Add or update vote
-boolean addVote(char *username, int targetId, int targetType, int voteType);
+int addVote(char *username, int targetId, int targetType, int voteType);
 
 // Remove user's vote on target
 int removeVote(char *username, int targetId, int targetType);
