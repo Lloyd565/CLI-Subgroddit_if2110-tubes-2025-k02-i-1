@@ -30,8 +30,8 @@ CommentTree createTreeNode(int id,char content[],char author_id[]){
     pohon->parent=NULL;
     pohon->children=NULL;
     pohon->content=malloc(str_len(content)+1);
-    str_copy(pohon->author_id, author_id,9);
-    str_copy(pohon->content, content,9);
+    str_copy(pohon->author_id, author_id, sizeof(pohon->author_id));
+    str_copy(pohon->content, content, str_len(content)+1);
     return pohon;
 }
 void insertNode(CommentTree parent,CommentTree node){

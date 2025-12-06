@@ -1,6 +1,8 @@
 #include "postController.h"
 #include "user.h"
+
 int PostBiggestID=0;
+
 void POST(){
     printf("Masukkan nama Subgroddit: ");
     char namasubgroddit[1000];
@@ -12,9 +14,11 @@ void POST(){
     
     SubGroddit *subgroddit=findSubGrodditByName(subgroddits,namasubgroddit);
     if(subgroddit==NULL){
-        printf("subgroddit ini tidak ada");
+        printf("Subgroddit %s belum ditemukan!\n", namasubgroddit);
+        printf("Gunakan perintah CREATE_SUBGRODDIT terlebih dahulu untuk membuatnya.\n");
         return;
     }
+    
     printf("Masukkan judul post: ");
     ReadStringUntil(';');
     str_copy(judul, currentWord.TabWord, sizeof(judul));
@@ -31,6 +35,7 @@ void POST(){
     post->subgroddit=subgroddit;
     printf("Post berhasil dibuat dengan ID: %s di Subgroddit %s\n",ini,namasubgroddit);
 }
+
 void VIEW_POST(char postID[]){
     Post *post=findPostByIdGlobal(postID);
     if(post==NULL){
@@ -39,24 +44,28 @@ void VIEW_POST(char postID[]){
         displayPost(*post);
     }
 }
+
 void DELETE_POST(char postID[]){
     SubGrodditNode *currentNode = subgroddits->head;    
     while (currentNode != NULL) {
         if (currentNode->sub != NULL) {
             Post *foundPost = findPostByID(&(currentNode->sub->posts), postID);
             if (foundPost != NULL) {
-                if(strcmp(foundPost->author_id,currentUser->id)) { 
-                    printf("Anda bukan pembuat post %s! Hanya pembuat post yang dapat menghapus postingan ini",postID);
+                if(str_cmp(foundPost->author_id,currentUser->id)) { 
+                    printf("Anda bukan pembuat post [%s]!\n", postID);
+                    printf("Hanya pembuat post yang dapat menghapus postingan ini.\n");
                     return;
                 }
-                printf("Apakah Anda yakin ingin menghapus post [%s] \"%s\"? (Y/N)", postID,foundPost->title);
+                printf("Apakah Anda yakin ingin menghapus post [%s] \"%s\"? (Y/N) ", postID, foundPost->title);
                 char confirm[10];
                 ReadStringUntil(';');
                 str_copy(confirm, currentWord.TabWord, sizeof(confirm));
                 
-                if(!strcmp(confirm,"Y")){
+                if(str_cmp(confirm,"Y") == 0){
                     deletePostByID(&currentNode->sub->posts,postID);
+                    printf("Post [%s] dan seluruh komentar terkait berhasil dihapus.\n", postID);
                 } else {
+                    printf("Penghapusan dibatalkan.\n");
                     return;
                 }
                 
@@ -102,6 +111,7 @@ ListPost findPostsByIdUserId(char UserID[]){
     }
     return lp;
 }
+
 int CountUserPost(char userId[]){
     SubGrodditNode *currentNode = subgroddits->head;  
     int x=0;  
@@ -115,8 +125,6 @@ int CountUserPost(char userId[]){
                 }
                 p=p->next;
             }
-            
-            
         }
         currentNode = currentNode->next; 
     }

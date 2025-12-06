@@ -8,7 +8,8 @@ int main()
     // Initialize system
     initializeSystem();
 
-    // Show welcome message
+    // Show welcome message and do initial load
+    performInitialLoad();
     showWelcomeMessage();
 
     // Main command loop
@@ -18,7 +19,7 @@ int main()
 
     while (1)
     {
-        printf("\n>>> ");
+        printf("\n>> ");
         ReadCommandWord(&cmd, &argc, argv, MAX_COMMAND_ARGS);
 
         if (cmd.Length == 0)
@@ -597,6 +598,30 @@ void showWelcomeMessage()
     printf("- LOAD: Muat folder\n");
     printf("- QUIT: Keluar dari program\n");
     printf("=================================\n");
+}
+
+void performInitialLoad()
+{
+    char folder[256];
+    printf("\n");
+    printf("Masukkan folder konfigurasi untuk dimuat: ");
+    ReadStringUntil(';');
+    WordToString(currentWord, folder);
+    
+    if (!FolderExists(folder)) {
+        printf("Tidak ada folder yang dimaksud!\n");
+        return;
+    }
+    
+    // Load config awal
+    LoadUser(&userList, folder);
+    LoadSubgroddit(subgroddits, folder);
+    LoadPost(subgroddits, folder);
+    LoadComment(subgroddits, folder);
+    LoadSocial(folder);
+    LoadVoting(folder);
+    
+    printf("File konfigurasi berhasil dimuat!\n");
 }
 
 // this is placeholder, nanti ganti pake mesin kata

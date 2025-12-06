@@ -19,7 +19,7 @@ void UPVOTE_POST(char target[]){
     } 
     post->upVote++;
     FindUserById(&userList,post->author_id)->karma++;
-    printf("Anda berhasil memberikan upvote pada post [P001]");
+    printf("Anda berhasil memberikan upvote pada post [%s]\n", target);
 }
 void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak ditemukan
     Post *post=findPostByIdGlobal(target);
@@ -33,12 +33,12 @@ void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak 
     }
     int retcode=downvote(currentUser->id,atoi(target+1),POST_TYPE);
     if(retcode==0){
-        printf("Anda sudah memberikan upvote pada post [%s].",target);
+        printf("Anda sudah memberikan downvote pada post [%s].\n", target);
         return;
     } 
     post->downVote++;
     FindUserById(&userList,post->author_id)->karma--;
-    printf("Anda berhasil memberikan down pada post ini");
+    printf("Anda berhasil memberikan downvote pada post [%s]\n", target);
 }
 void UNDO_VOTE_POST(char target[]){
     Post *post=findPostByIdGlobal(target);
@@ -66,9 +66,9 @@ void UPVOTE_COMMENT(char PostID[],int target){
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!");
         return;
     }
-    int retcode=unvote(currentUser->id,target,COMMENT_TYPE);
+    int retcode=upvote(currentUser->id,target,COMMENT_TYPE);
     if(retcode==0){
-        printf("Anda sudah memberikan upvote pada post ini.");
+        printf("Anda sudah memberikan upvote pada comment [%d].\n", target);
         return;
     }
     comment->upVote++;
@@ -87,7 +87,7 @@ void DOWNVOTE_COMMENT(char PostID[],int target){
     }
     int retcode=downvote(currentUser->id,target,COMMENT_TYPE);
     if(retcode==0){
-        printf("Anda sudah memberikan upvote pada post .");
+        printf("Anda sudah memberikan downvote pada comment [%d].\n", target);
         return;
     } 
     comment->downVote++;
