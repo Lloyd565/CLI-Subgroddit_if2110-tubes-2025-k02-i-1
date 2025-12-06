@@ -1,6 +1,6 @@
 #include "postController.h"
 #include "user.h"
-
+#include "ContentModeration.h"
 int PostBiggestID=0;
 
 void POST(){
@@ -22,11 +22,20 @@ void POST(){
     printf("Masukkan judul post: ");
     ReadStringUntil(';');
     str_copy(judul, currentWord.TabWord, sizeof(judul));
-    
+    char *bad=CheckBanWord(judul);
+    if(bad!=NULL) {
+        printf("Post gagal dibuat karena judul mengandung kata terlarang: %s\n",bad);
+        return;
+    }
     printf("Masukkan konten post: ");
+    
     ReadStringUntil(';');
     str_copy(konten, currentWord.TabWord, sizeof(konten));
-    
+    bad=CheckBanWord(konten);
+    if(bad!=NULL) {
+        printf("Post gagal dibuat karena mengandung kata terlarang: %s\n",bad);
+        return;
+    }
     char ini[100];
     sprintf(ini,"P%03d",PostBiggestID);
     Post *post=createPost(konten,ini,judul,currentUser->id);

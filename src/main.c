@@ -596,7 +596,7 @@ void performInitialLoad()
             LoadComment(subgroddits, folder);
             LoadSocial(folder);
             LoadVoting(folder);
-            
+            createBanWordList(folder);
             printf("File konfigurasi berhasil dimuat!\n");
             printf("\n");
             showWelcomeMessage();
