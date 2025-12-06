@@ -73,32 +73,29 @@ void CopyWord_FILE(char delimiter){
     int i = 0;
     currentWord.Length = 0;
     
-    // Check if field starts with quote
     boolean inQuotes = false;
     if (currentChar == '"') {
         inQuotes = true;
-        ADV(); // Skip opening quote
+        ADV();
     }
     
     if (inQuotes) {
-        // Read quoted field
         while (!EOP && currentChar != MARK) {
             if (currentChar == '"') {
-                // Check for escaped quote ("")
+                
                 ADV();
                 if (currentChar == '"') {
-                    // It's an escaped quote, add one quote to result
+                    
                     if (i < NMax) {
                         currentWord.TabWord[i] = '"';
                         i++;
                     }
                     ADV();
                 } else {
-                    // It's the closing quote
+                
                     break;
                 }
             } else {
-                // Normal character inside quotes
                 if (i < NMax) {
                     currentWord.TabWord[i] = currentChar;
                     i++;
@@ -107,7 +104,6 @@ void CopyWord_FILE(char delimiter){
             }
         }
         
-        // Skip delimiter after closing quote
         if (currentChar == delimiter) {
             ADV();
         }
@@ -116,7 +112,6 @@ void CopyWord_FILE(char delimiter){
             ADV();
         }
     } else {
-        // Read unquoted field (original logic)
         while ((currentChar != MARK) && (currentChar != '\n') && (currentChar != '\r') && (currentChar != delimiter)) {
             if (i < NMax) {
                 currentWord.TabWord[i] = currentChar;
@@ -128,7 +123,6 @@ void CopyWord_FILE(char delimiter){
         if (currentChar == delimiter) {
             ADV();
         }
-        // Handle CRLF after unquoted field
         if (currentChar == '\r') {
             ADV();
         }
