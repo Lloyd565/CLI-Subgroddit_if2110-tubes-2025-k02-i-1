@@ -40,13 +40,7 @@ extern UserList userList;
  *
  * LoginUser TIDAK bergantung pada flag ini; ia mendeteksi sendiri apakah
  * password tersimpan berupa hash atau plain.
- */
-extern boolean passwordHashingEnabled;
 
-/* Mengatur mode hashing global (mempengaruhi REGISTER / penyimpanan baru) */
-void EnablePasswordHashing(void);
-void DisablePasswordHashing(void);
-void TogglePasswordHashing(void);
 
 /* ====== OPERASI LIST USER ====== */
 void    CreateEmptyUserList(UserList *L);

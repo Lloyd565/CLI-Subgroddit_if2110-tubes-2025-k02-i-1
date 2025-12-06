@@ -603,7 +603,6 @@ void initializeSystem()
     CreateEmptyUserList(&userList);
     isLoggedIn = 0;
     currentUser = NULL;
-    DisablePasswordHashing();
     InitSocialGraph(1000);
     subgroddits = createListSubGroddit();
     initVoteList();

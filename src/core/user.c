@@ -9,10 +9,8 @@
 
 int   isLoggedIn           = 0;
 User *currentUser          = NULL;
-boolean passwordHashingEnabled = false;
 UserList userList;
 
-/* ====== UTIL HEX & HASH SEDERHANA ====== */
 
 static boolean is_hex_char(char c) {
     return (c >= '0' && c <= '9') ||
@@ -20,19 +18,6 @@ static boolean is_hex_char(char c) {
            (c >= 'A' && c <= 'F');
 }
 
-/* Cek apakah string s "terlihat seperti hash" -> 16 karakter hex */
-static boolean isLikelyHashed(const char *s) {
-    int len = str_len(s);
-    if (len != 16) return false;
-
-    int i;
-    for (i = 0; i < len; i++) {
-        if (!is_hex_char(s[i])) return false;
-    }
-    return true;
-}
-
-/* Konversi unsigned int ke 8 karakter hex (tanpa '\0') */
 static void uint_to_hex(unsigned int value, char *dest) {
     const char *hex = "0123456789abcdef";
     int i;
@@ -42,40 +27,6 @@ static void uint_to_hex(unsigned int value, char *dest) {
     }
 }
 
-/*
- * hashPassword:
- *   menghasilkan string 16 karakter hex dari password input.
- *   Ini BUKAN hash kriptografi kuat (ini tugas besar, bukan production).
- *   Algoritma: dua buah FNV-1a sederhana digabung.
- */
-static void hashPassword(const char *input, char *output, int outSize) {
-    unsigned int h1 = 2166136261u;  
-    unsigned int h2 = 33554467u;   
-
-    int i = 0;
-    while (input[i] != '\0') {
-        unsigned char c = (unsigned char) input[i];
-
-        /* hash pertama */
-        h1 ^= c;
-        h1 *= 16777619u;
-
-        /* hash kedua (variasi sedikit) */
-        h2 ^= (c + 31u);
-        h2 *= 16777619u;
-
-        i++;
-    }
-
-    char tmp[17];          /* 16 hex + '\0' */
-    uint_to_hex(h1, tmp);      /* isi tmp[0..7]  */
-    uint_to_hex(h2, tmp + 8);  /* isi tmp[8..15] */
-    tmp[16] = '\0';
-
-    str_copy(output, tmp, outSize);
-}
-
-/* ====== UTIL ERROR ====== */
 
 static void set_error(char *errorMsg, int errorSize, const char *text) {
     if (errorMsg == NULL || errorSize <= 0) return;
@@ -83,20 +34,6 @@ static void set_error(char *errorMsg, int errorSize, const char *text) {
 }
 
 
-void EnablePasswordHashing(void) {
-    passwordHashingEnabled = true;
-}
-
-void DisablePasswordHashing(void) {
-    passwordHashingEnabled = false;
-}
-
-void TogglePasswordHashing(void) {
-    passwordHashingEnabled = !passwordHashingEnabled;
-}
-
-
-/* ====== ADT LIST USER ====== */
 
 void CreateEmptyUserList(UserList *L) {
     L->first  = NULL;
@@ -110,7 +47,6 @@ boolean IsUserListEmpty(UserList L) {
 void InsertUserLast(UserList *L, User u) {
     UserAddress newNode = (UserAddress) malloc(sizeof(UserNode));
     if (newNode == NULL) {
-        /* jika gagal malloc, abaikan dulu */
         return;
     }
 
@@ -215,14 +151,6 @@ boolean RegisterUser(UserList *L,
 
     str_copy(u.username, username, MAX_USERNAME_LEN + 1);
 
-    if (passwordHashingEnabled) {
-        char hashed[MAX_PASSWORD_STORED_LEN + 1];
-        hashPassword(passwordInput, hashed, MAX_PASSWORD_STORED_LEN + 1);
-        str_copy(u.password, hashed, MAX_PASSWORD_STORED_LEN + 1);
-    } else {
-        str_copy(u.password, passwordInput, MAX_PASSWORD_STORED_LEN + 1);
-    }
-
     u.karma = 0;
 
     time_t now = time(NULL);
@@ -251,18 +179,7 @@ boolean LoginUser(UserList *L,
         set_error(errorMsg, errorSize, "Username tidak ditemukan");
         return false;
     }
-
-    if (isLikelyHashed(u->password)) {
-        /* password tersimpan sebagai hash → hash input dulu */
-        char hashed[MAX_PASSWORD_STORED_LEN + 1];
-        hashPassword(passwordInput, hashed, MAX_PASSWORD_STORED_LEN + 1);
-
-        if (!str_equal(u->password, hashed)) {
-            set_error(errorMsg, errorSize, "Password salah");
-            return false;
-        }
-    } else {
-        /* password tersimpan sebagai plain-text */
+     else {
         if (!str_equal(u->password, passwordInput)) {
             set_error(errorMsg, errorSize, "Password salah");
             return false;
