@@ -22,7 +22,7 @@ boolean upvote(char *userId, int targetId, int targetType);
 boolean downvote(char *userId, int targetId, int targetType);
 
 // Remove vote from a target
-boolean unvote(char *userId, int targetId, int targetType);
+int unvote(char *userId, int targetId, int targetType);
 
 // Check if user has voted on a target
 boolean isVoted(char *userId, int targetId, int targetType);

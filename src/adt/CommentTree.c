@@ -63,14 +63,14 @@ void ShowAllChildren(CommentTree parent, char indentation[]){
     {
         char temp[str_len(indentation)+10];
         if(i == parent->numChildren-1){
-            printf("%s+-- [%d] %s: %s\n", indentation, parent->children[i]->id, 
+            printf("%s+-- [%d] %s: %s (^%d)\n", indentation, parent->children[i]->id, 
                    FindUserById(&userList, parent->children[i]->author_id)->username, 
-                   parent->children[i]->content);
+                   parent->children[i]->content,parent->children[i]->upVote,parent->children[i]->downVote);
             sprintf(temp, "%s    ", indentation);
         } else {
-            printf("%s|-- [%d] %s: %s\n", indentation, parent->children[i]->id,
+            printf("%s|-- [%d] %s: %s (^%d)(v%d)\n", indentation, parent->children[i]->id,
                    FindUserById(&userList, parent->children[i]->author_id)->username,
-                   parent->children[i]->content);
+                   parent->children[i]->content,parent->children[i]->upVote,parent->children[i]->downVote);
             sprintf(temp, "%s|   ", indentation);
         }
         ShowAllChildren(parent->children[i], temp);

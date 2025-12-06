@@ -16,7 +16,13 @@ void UPVOTE_POST(char target[]){
     if(retcode==0){
         printf("Anda sudah memberikan upvote pada post [%s].",target);
         return;
-    } 
+    } else if(retcode==-1){
+        post->downVote--;
+        post->upVote++;
+        FindUserById(&userList,post->author_id)->karma++;
+        printf("Vote Anda pada post [%s] berhasil diubah menjadi upvote.\n", target);
+        return;
+    }
     post->upVote++;
     FindUserById(&userList,post->author_id)->karma++;
     printf("Anda berhasil memberikan upvote pada post [%s]\n", target);
@@ -35,7 +41,13 @@ void DOWNVOTE_POST(char target[]){ //todo: tambahkan kondisi  ketika POST tidak 
     if(retcode==0){
         printf("Anda sudah memberikan downvote pada post [%s].\n", target);
         return;
-    } 
+    } else if(retcode==-1){
+        post->downVote++;
+        post->upVote--;
+        FindUserById(&userList,post->author_id)->karma--;
+        printf("Vote Anda pada post [%s] berhasil diubah menjadi downvote.\n", target);
+        return;
+    }
     post->downVote++;
     FindUserById(&userList,post->author_id)->karma--;
     printf("Anda berhasil memberikan downvote pada post [%s]\n", target);
@@ -70,10 +82,16 @@ void UPVOTE_COMMENT(char PostID[],int target){
     if(retcode==0){
         printf("Anda sudah memberikan upvote pada comment [%d].\n", target);
         return;
+    }else if(retcode==-1){
+        comment->downVote--;
+        comment->upVote++;
+        FindUserById(&userList,comment->author_id)->karma++;
+        printf("Vote Anda pada komentar #%d berhasil diubah menjadi upvote.\n", target);
+        return;
     }
     comment->upVote++;
     FindUserById(&userList,comment->author_id)->karma++;
-    printf("Anda berhasil memberikan upvote pada comment ini");
+    printf("Anda berhasil memberikan upvote pada comment #%d", target);
 }
 void DOWNVOTE_COMMENT(char PostID[],int target){
     CommentTree comment = searchbyid(findPostByIdGlobal(PostID)->root,target);
@@ -89,10 +107,16 @@ void DOWNVOTE_COMMENT(char PostID[],int target){
     if(retcode==0){
         printf("Anda sudah memberikan downvote pada comment [%d].\n", target);
         return;
-    } 
+    } else if(retcode==-1){
+        comment->upVote--;
+        comment->downVote++;
+    FindUserById(&userList,comment->author_id)->karma--;
+        printf("Vote Anda pada komentar #%d berhasil diubah menjadi downvote.\n", target);
+        return;
+    }
     comment->downVote++;
     FindUserById(&userList,comment->author_id)->karma--;
-    printf("Anda berhasil memberikan downvote pada comment ini");
+    printf("Anda berhasil memberikan downvote pada comment #%d", target);
 }
 void UNDO_VOTE_COMMENT(char PostID[],int target){
     CommentTree comment = searchbyid(findPostByIdGlobal(PostID)->root,target);
@@ -126,10 +150,9 @@ boolean downvote(char *userId, int targetId, int targetType) {
     return addVote(userId, targetId, targetType, -1);
 }
 
-boolean unvote(char *userId, int targetId, int targetType) {
+int unvote(char *userId, int targetId, int targetType) {
     if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
-    int result = removeVote(userId, targetId, targetType);
-    return (result != 0); // Return true if a vote was actually removed
+    return removeVote(userId, targetId, targetType);
 }
 
 // boolean isVoted(char *userId, int targetId, int targetType) {
