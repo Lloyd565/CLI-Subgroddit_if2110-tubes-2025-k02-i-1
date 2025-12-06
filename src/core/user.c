@@ -150,6 +150,8 @@ boolean RegisterUser(UserList *L,
     str_copy(u.id, idBuf, 9);
 
     str_copy(u.username, username, MAX_USERNAME_LEN + 1);
+    str_copy(u.password, passwordInput, MAX_PASSWORD_INPUT_LEN + 1);
+
 
     u.karma = 0;
 
@@ -163,6 +165,7 @@ boolean RegisterUser(UserList *L,
     set_error(errorMsg, errorSize, "");
     return true;
 }
+
 
 boolean LoginUser(UserList *L,
                   const char *username,
