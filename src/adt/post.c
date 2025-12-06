@@ -38,21 +38,24 @@ void deletePost(Post *target){
     deleteTree(target->root);
     free(target);
 }
+
 void editPost(char newContent[],Post *post){
     free(post->content);
     post->content=malloc(str_len(newContent)+1);
     strcpy(post->content, newContent);
 }
+
 void displayPost(Post post){
-    printf("═══════════════════════════════════════\n");
+    printf("=======================================\n");
     printf("[%s] ",post.subgroddit->name);
     printf("%s\n",post.title);
     printf("oleh: %s\n",FindUserById(&userList,post.author_id)->username);
-    printf("═══════════════════════════════════════\n");
+    printf("=======================================\n");
     printf("%s\n",post.content);
-    printf("↑ %d   ↓ %d\n\n",post.upVote,post.downVote);
-    printf("komentar: \n");
+    printf("^ %d   v %d\n\n",post.upVote,post.downVote);
+    printf("komentar:\n");
     ShowAllChildren(post.root,"");
+    printf("=======================================\n\n");
 }
 
 void upVotePost(Post *post) {
