@@ -16,10 +16,10 @@ void UNDO_VOTE_COMMENT(char PostID[],int target);
 // Simple voting functions
 
 // Upvote a target (post or comment)
-boolean upvote(char *userId, int targetId, int targetType);
+int upvote(char *userId, int targetId, int targetType);
 
 // Downvote a target (post or comment)
-boolean downvote(char *userId, int targetId, int targetType);
+int downvote(char *userId, int targetId, int targetType);
 
 // Remove vote from a target
 int unvote(char *userId, int targetId, int targetType);

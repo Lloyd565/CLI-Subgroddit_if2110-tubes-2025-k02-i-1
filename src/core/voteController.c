@@ -140,12 +140,12 @@ void UNDO_VOTE_COMMENT(char PostID[],int target){
 }
 
 
-boolean upvote(char *userId, int targetId, int targetType) {
+int upvote(char *userId, int targetId, int targetType) {
     if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
     return addVote(userId, targetId, targetType, 1);
 }
 
-boolean downvote(char *userId, int targetId, int targetType) {
+int downvote(char *userId, int targetId, int targetType) {
     if (userId == NULL || (targetType != POST_TYPE && targetType != COMMENT_TYPE)) return false;
     return addVote(userId, targetId, targetType, -1);
 }
